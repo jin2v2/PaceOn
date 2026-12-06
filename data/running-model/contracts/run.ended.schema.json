@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paceon.app/contracts/run.ended.schema.json",
+  "title": "run.ended",
+  "description": "Kafka run.ended (키 run_id). 폰이 ENDED 보고 또는 타임아웃 감시자(마지막 묶음 후 10분). 소비: 사후 처리 워커. RPE 는 기다리지 않는다(§7-4).",
+  "type": "object",
+  "required": ["run_id", "user_id", "ended_at", "reason"],
+  "additionalProperties": false,
+  "properties": {
+    "run_id": { "type": "string" },
+    "user_id": { "type": "string" },
+    "ended_at": { "type": "integer", "description": "epoch ms" },
+    "reason": { "type": "string", "enum": ["phone_ended", "timeout"] }
+  }
+}

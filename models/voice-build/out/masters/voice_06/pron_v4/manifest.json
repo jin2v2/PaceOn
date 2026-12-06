@@ -1,0 +1,140 @@
+{
+  "stage": "master",
+  "voiceId": "voice_06",
+  "tag": "pron_v4",
+  "speechPolicy": "FULL_UTTERANCE",
+  "master": {
+    "sample_rate": 24000,
+    "channels": 1,
+    "codec": "pcm_s16le",
+    "format": "wav"
+  },
+  "loudness": {
+    "integrated_lufs": -16.0,
+    "true_peak_dbtp": -1.5,
+    "lra_lu": 11.0,
+    "linear": true
+  },
+  "qcThresholds": {
+    "min_duration_sec": 1.0,
+    "max_duration_sec": 6.0,
+    "loudness_tol_lu": 1.0,
+    "true_peak_tol_db": 0.3,
+    "silence_floor_db": -40.0,
+    "probe_max_duration_sec": 12.0,
+    "true_peak_bound_margin_db": 0.2
+  },
+  "tempoFactor": 1.0,
+  "assetCount": 8,
+  "voiceProvenance": {
+    "designModel": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign@5ecdb67327fd37bb2e042aab12ff7391903235d3",
+    "baseModel": "Qwen/Qwen3-TTS-12Hz-1.7B-Base@fd4b254389122332181a7c3db7f27e918eec64e3",
+    "promptLang": "ko",
+    "prompt": "중성적인 어린아이 목소리. 높은 음높이, 약간 느린 말속도. 부드럽고 포근하며 말랑한 음색, 숨이 살짝 섞인 기식음. 은은한 비음이 있는 가까운 울림. 이완된 발성으로 또렷하게 발음.",
+    "sourceCandidate": "ko_012",
+    "embeddingSha256": "5f2d62b0067dc2d0d1565dd840eb926fca6e189c90248953c44bc95c852a2d7c",
+    "referenceSha256": "e5250c26a40a73d949e5870f53e5acefceb2d7f7b605ee4ecda3f80501f568eb",
+    "referenceLine": "medium",
+    "confirmedAt": "2026-09-04T07:03:50+00:00",
+    "sampling": {
+      "do_sample": true,
+      "temperature": 0.7,
+      "top_k": 30,
+      "top_p": 0.9,
+      "repetition_penalty": 1.05,
+      "max_new_tokens": 1024
+    },
+    "synthesizedAt": "2026-09-17T08:19:29+00:00"
+  },
+  "persona": null,
+  "assets": [
+    {
+      "clipId": "001_지금까지_한시간",
+      "text": "지금까지 한시간",
+      "file": "001_지금까지_한시간.wav",
+      "durationSec": 1.772,
+      "loudnessLufs": -16.2,
+      "truePeakDbtp": -2.27,
+      "bytes": 85114,
+      "sha256": "9a95e5a1350a5e263eea9343a313a5b7a718ca9e22a1e116055a738214c8c4d2",
+      "qc": []
+    },
+    {
+      "clipId": "002_이십분_달렸어",
+      "text": "이십분 달렸어.",
+      "file": "002_이십분_달렸어.wav",
+      "durationSec": 1.511,
+      "loudnessLufs": -16.09,
+      "truePeakDbtp": -2.34,
+      "bytes": 72592,
+      "sha256": "4cba3cb17fe63df758d2a74bcb2738c907ffdc1b425cf1bb39ac2aed888b6fed",
+      "qc": []
+    },
+    {
+      "clipId": "003_지금까지_다섯시간_달렸어",
+      "text": "지금까지 다섯시간 달렸어.",
+      "file": "003_지금까지_다섯시간_달렸어.wav",
+      "durationSec": 2.227,
+      "loudnessLufs": -16.11,
+      "truePeakDbtp": -2.18,
+      "bytes": 106966,
+      "sha256": "7cb4d7148421a6d122e68f950c14554ab1d60620030fc1581dd25c2719705adf",
+      "qc": []
+    },
+    {
+      "clipId": "004_지금까지_여덟시간",
+      "text": "지금까지 여덟시간",
+      "file": "004_지금까지_여덟시간.wav",
+      "durationSec": 1.852,
+      "loudnessLufs": -16.03,
+      "truePeakDbtp": -2.45,
+      "bytes": 88964,
+      "sha256": "28637fa65426fb4264c3c8f613057116ee2af818ecb66cd7da6cac99b71624ca",
+      "qc": []
+    },
+    {
+      "clipId": "005_오십구분_달렸어",
+      "text": "오십구분 달렸어.",
+      "file": "005_오십구분_달렸어.wav",
+      "durationSec": 1.518,
+      "loudnessLufs": -16.05,
+      "truePeakDbtp": -2.39,
+      "bytes": 72922,
+      "sha256": "34e85317b58bcac6732f544dee5bd9bf4c40a778ab7489964d5fe6a00b4ab3a6",
+      "qc": []
+    },
+    {
+      "clipId": "006_구간_평균_심박수는_분당_사십회야",
+      "text": "구간 평균 심박수는 분당 사십회야.",
+      "file": "006_구간_평균_심박수는_분당_사십회야.wav",
+      "durationSec": 2.649,
+      "loudnessLufs": -16.22,
+      "truePeakDbtp": -1.88,
+      "bytes": 127208,
+      "sha256": "04bad5ef1eb337cc79742ebca0d7afe0db5cfc30c75db88ce411638484f79210",
+      "qc": []
+    },
+    {
+      "clipId": "007_구간_평균_심박수는_분당_백오십이회야",
+      "text": "구간 평균 심박수는 분당 백오십이회야.",
+      "file": "007_구간_평균_심박수는_분당_백오십이회야.wav",
+      "durationSec": 3.542,
+      "loudnessLufs": -16.26,
+      "truePeakDbtp": -2.08,
+      "bytes": 170118,
+      "sha256": "9040dd6ba3a8a9dd41b07688b295b86792a430022b7b40c1f20eb18a7656090e",
+      "qc": []
+    },
+    {
+      "clipId": "008_구간_평균_심박수는_분당_이백이십회야",
+      "text": "구간 평균 심박수는 분당 이백이십회야.",
+      "file": "008_구간_평균_심박수는_분당_이백이십회야.wav",
+      "durationSec": 3.12,
+      "loudnessLufs": -16.31,
+      "truePeakDbtp": -2.26,
+      "bytes": 149818,
+      "sha256": "73f6a97952e6e9d90613d5d4956b21947d6099d6a2645816b5f13e631c9b72f1",
+      "qc": []
+    }
+  ]
+}

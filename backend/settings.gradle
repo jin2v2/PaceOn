@@ -1,0 +1,15 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'paceon-backend'
+
+include 'domain', 'api-app', 'worker-app'
+
+// 데이터 서버 Python 이미지를 Jib으로 조립하는 모듈.
+// 백엔드 코드는 아니지만 Jib 플러그인과 Gradle wrapper, CI 인증을 그대로 재사용한다.
+include 'data-image'
+project(':data-image').projectDir = file('../infrastructure/data-server/image')

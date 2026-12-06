@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">PaceOn</string>
+    <string name="run_audio_channel">러닝 실시간 정보</string>
+    <string name="run_audio_body">워치 연결과 센서를 확인하고 있어요.</string>
+    <string name="run_audio_stop">음성 안내 종료</string>
+    <string name="run_notification_channel_description">러닝 중 시간, 거리, 페이스와 심박 정보를 표시합니다.</string>
+    <string name="run_notification_preparing">PaceOn 러닝 준비 중</string>
+    <string name="run_notification_running">PaceOn 러닝 중</string>
+    <string name="run_notification_paused">PaceOn 러닝 일시정지</string>
+    <string name="run_notification_ending">PaceOn 러닝 마무리 중</string>
+</resources>

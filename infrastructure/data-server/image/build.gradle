@@ -1,0 +1,111 @@
+// 데이터 서버 Python 이미지를 Jib으로 조립한다.
+//
+// Runner가 서비스 서버와 같은 호스트에서 돌고 AppArmor의 비특권 user namespace 제한이
+// 걸려 있어 BuildKit 계열 빌더를 쓸 수 없다. 자세한 근거는
+// infrastructure/service-server/README.md 의 "Why the data-server images use Jib" 참고.
+//
+// Jib은 RUN 단계를 실행하지 못하므로 의존성 설치는 CI의 별도 잡이 먼저 수행하고,
+// 여기서는 그 결과 디렉터리를 베이스 이미지 위에 레이어로 얹기만 한다.
+//
+//   ./gradlew :data-image:jibBuildTar -Ptarget=runtime      발행 없이 확인
+//   ./gradlew :data-image:jib         -Ptarget=spark --image=...
+//
+// staging 레이아웃은 CI가 만든다.
+//   staging/runtime/{bin,lib}  -> /usr/local   (pip install --prefix 결과)
+//   staging/spark/{bin,lib}    -> /usr/local
+//   staging/jre/               -> /opt/java/openjdk  (spark 전용)
+
+plugins {
+    // Jib Gradle 플러그인은 Java 프로젝트를 전제한다. 소스가 없으므로 클래스 레이어는
+    // 비어 있고, entrypoint 를 명시해 main class 탐색도 건너뛴다.
+    id 'java'
+    id 'com.google.cloud.tools.jib' version '3.5.4'
+}
+
+def target = (project.findProperty('target') ?: 'runtime').toString()
+if (!['runtime', 'spark'].contains(target)) {
+    throw new GradleException("target must be 'runtime' or 'spark' but was '${target}'")
+}
+
+def pythonStaging = file("staging/${target}")
+def jreStaging = file('staging/jre')
+
+// 베이스 이미지의 PATH 앞에 JRE 를 붙인다. pyspark 는 JAVA_HOME 을 보고 JVM 을 찾는다.
+def sparkEnvironment = [
+        'JAVA_HOME'              : '/opt/java/openjdk',
+        'PATH'                   : '/opt/java/openjdk/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin',
+        'HADOOP_USER_NAME'       : 'hadoop',
+        'SPARK_LOCAL_IP'         : '127.0.0.1',
+        'PYTHONDONTWRITEBYTECODE': '1',
+        'PYTHONUNBUFFERED'       : '1',
+]
+
+def runtimeEnvironment = [
+        'PYTHONDONTWRITEBYTECODE': '1',
+        'PYTHONUNBUFFERED'       : '1',
+]
+
+tasks.register('checkStaging') {
+    doLast {
+        if (!pythonStaging.isDirectory()) {
+            throw new GradleException("staging directory is missing: ${pythonStaging}. " +
+                    "Run the dependency staging job before assembling the image.")
+        }
+        if (target == 'spark' && !jreStaging.isDirectory()) {
+            throw new GradleException("JRE staging directory is missing: ${jreStaging}")
+        }
+    }
+}
+
+tasks.matching { it.name in ['jib', 'jibDockerBuild', 'jibBuildTar'] }.configureEach {
+    dependsOn 'checkStaging'
+}
+
+jib {
+    from {
+        image = 'python:3.12-slim-bookworm'
+        platforms {
+            platform {
+                architecture = 'amd64'
+                os = 'linux'
+            }
+        }
+    }
+
+    container {
+        entrypoint = target == 'spark' ? ['paceon-weekly'] : ['paceon-summary']
+        environment = target == 'spark' ? sparkEnvironment : runtimeEnvironment
+        // 같은 입력이면 같은 이미지 다이제스트가 나오도록 고정 시각을 쓴다.
+        creationTime = 'EPOCH'
+    }
+
+    extraDirectories {
+        paths {
+            path {
+                from = pythonStaging
+                into = '/usr/local'
+            }
+            if (target == 'spark') {
+                path {
+                    from = jreStaging
+                    into = '/opt/java/openjdk'
+                }
+            }
+        }
+        // Jib은 추가 디렉터리 파일을 기본 644로 넣는다. 원래 실행 권한이 있던 것만 되살린다.
+        // 공유 라이브러리(.so)는 644로도 로드되므로 대상이 아니다.
+        permissions = [
+                // pip 이 만든 콘솔 스크립트
+                '/usr/local/bin/*'                                       : '755',
+                // pyspark 가 패키지 안에 들고 다니는 실행 스크립트.
+                // 이게 644면 spark-submit 호출이 PermissionError 로 죽는다.
+                '/usr/local/lib/python3.12/site-packages/pyspark/bin/*'  : '755',
+                '/usr/local/lib/python3.12/site-packages/pyspark/sbin/*' : '755',
+                // JRE 실행 파일. jspawnhelper 는 JVM 이 자식 프로세스를 띄울 때 쓰므로
+                // 빠지면 spark-submit 을 실행하지 못한다.
+                '/opt/java/openjdk/bin/*'                                : '755',
+                '/opt/java/openjdk/lib/jexec'                            : '755',
+                '/opt/java/openjdk/lib/jspawnhelper'                     : '755',
+        ]
+    }
+}

@@ -1,0 +1,4 @@
+# Validation runtime: Python 3.12
+PyYAML==6.0.2
+jsonschema==4.25.1
+openapi-spec-validator==0.9.0

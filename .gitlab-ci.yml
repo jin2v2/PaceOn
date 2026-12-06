@@ -1,0 +1,91 @@
+workflow:
+  rules:
+    # Merge requests get one validation pipeline. Feature branch push pipelines
+    # are intentionally omitted so opening an MR does not duplicate the work.
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    # After merge, protected branches build, publish, and deploy the exact
+    # commit that landed in the target branch.
+    - if: '$CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "master"'
+    - when: never
+
+stages:
+  - test
+  - build
+  - deploy
+
+include:
+  - local: .gitlab/ci/backend.yml
+  - local: .gitlab/ci/data.yml
+
+runner-smoke-test:
+  stage: test
+  image: alpine:3.23
+
+  tags:
+    - paceon-ci
+
+  script:
+    - echo "Runner = $CI_RUNNER_DESCRIPTION"
+    - echo "Project = $CI_PROJECT_PATH"
+    - echo "Branch = $CI_COMMIT_REF_NAME"
+    - echo "Commit = $CI_COMMIT_SHORT_SHA"
+    - uname -a
+    - test -n "$CI_PROJECT_PATH"
+
+data-pipeline-linux-regression:
+  stage: test
+  image: python:3.12-bookworm
+
+  tags:
+    - paceon-ci
+
+  variables:
+    PYTHONDONTWRITEBYTECODE: "1"
+    PYTHONUNBUFFERED: "1"
+    PYSPARK_PYTHON: "python3"
+    SPARK_LOCAL_IP: "127.0.0.1"
+    PACEON_CI_REQUIRE_LINUX: "1"
+    PYTHONPATH: "$CI_PROJECT_DIR/data/pipeline-common:$CI_PROJECT_DIR/data/hadoop:$CI_PROJECT_DIR/data/kafka:$CI_PROJECT_DIR/data/spark:$CI_PROJECT_DIR/data/analysis-worker:$CI_PROJECT_DIR/data/model-service:$CI_PROJECT_DIR/data/running-model/src"
+
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-headless && rm -rf /var/lib/apt/lists/*
+    - python -m pip install --no-cache-dir './data[spark]' ./data/running-model
+
+  script:
+    - java -version
+    - python data/pipeline-tests/ci_verify.py
+    - python -m unittest discover -s data/analysis-worker/tests -v
+    - python -m unittest discover -s data/model-service/tests -v
+
+  artifacts:
+    when: always
+    paths:
+      - data/pipeline-tests/output/ci-verification.json
+    expire_in: 14 days
+
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "master"'
+
+dockerhub-auth-check:
+  stage: test
+  image: docker:29-cli
+
+  tags:
+    - paceon-ci
+
+  variables:
+    DOCKER_CONFIG: "$CI_PROJECT_DIR/.docker"
+
+  before_script:
+    - mkdir -p "$DOCKER_CONFIG"
+
+  script:
+    - test -n "$DOCKERHUB_USERNAME"
+    - test -n "$DOCKERHUB_TOKEN"
+    - printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+    - docker logout
+
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+    - if: '$CI_COMMIT_BRANCH == "master"'

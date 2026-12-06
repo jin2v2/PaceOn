@@ -1,0 +1,99 @@
+# 모델·런타임·샘플링 설정.
+#
+# revision은 반드시 커밋 SHA로 고정한다. "main"을 쓰면 저장소가 갱신될 때
+# 검증하지 않은 가중치를 조용히 받게 된다.
+# expect_sha256은 로드 전에 검증한다. 불일치하면 중단한다.
+
+models:
+  # 음색 설계용. VoiceDesign은 1.7B 전용이다 (0.6B-VoiceDesign은 존재하지 않음).
+  voice_design:
+    repo: Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign
+    revision: 5ecdb67327fd37bb2e042aab12ff7391903235d3
+    expect_sha256:
+      model.safetensors: 391e8db219f292c515297cdceeb43e4eae67cdde35fa57e79a6a8a532fca0522
+      speech_tokenizer/model.safetensors: 836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258
+
+  # speaker embedding 추출·재사용용. VoiceDesign은 embedding을 입출력하지
+  # 못하므로(generate_voice_design 시그니처에 없음) Base가 반드시 필요하다.
+  base:
+    repo: Qwen/Qwen3-TTS-12Hz-1.7B-Base
+    revision: fd4b254389122332181a7c3db7f27e918eec64e3
+    expect_sha256:
+      model.safetensors: 38fc7fc51c5e776e840414b6fd443962e9411b9654888fd7913e4da643cb857c
+      speech_tokenizer/model.safetensors: 836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258
+
+security:
+  # 두 저장소 모두 .py 파일이 0개이므로 원격 코드 실행 경로가 없다.
+  # 저장소가 나중에 코드를 추가하면 감지해야 하므로 로드 전에 검사한다.
+  forbid_remote_code: true
+  # 가중치는 safetensors만 허용한다. pickle(.bin/.pth/.pt/.ckpt)이 섞여 오면 중단한다.
+  require_safetensors: true
+
+runtime:
+  # auto | cuda:0 | cpu
+  device: auto
+  # bfloat16 | float16 | float32. CPU 실행 시 float32로 강제된다.
+  dtype: bfloat16
+  # flash_attention_2는 Windows 휠이 없다.
+  attn_implementation: sdpa
+
+sampling:
+  # 후보 생성은 다양성이 필요하다. 값이 같으면 후보가 서로 비슷해진다.
+  # 기본값 출처: 저장소의 generation_config.json
+  design:
+    do_sample: true
+    temperature: 0.95
+    top_k: 50
+    top_p: 0.95
+    repetition_penalty: 1.05
+    # 토크나이저가 12 Hz라 6초 클립이 72프레임뿐이다. 기본 8192는 과도하고
+    # VRAM(6 GB)에서 KV 캐시를 아끼려면 낮게 잡는 것이 유리하다.
+    max_new_tokens: 1024
+
+  # 본 합성은 재현성과 안정성이 우선이다. 후보 탐색과 달리 다양성이 필요 없고,
+  # 클립마다 말투가 흔들리면 설계서 §27이 막으려는 현상이 생긴다.
+  # 온도를 낮추고 반복 페널티는 유지한다.
+  build:
+    do_sample: true
+    temperature: 0.7
+    top_k: 30
+    top_p: 0.9
+    repetition_penalty: 1.05
+    max_new_tokens: 1024
+
+seed:
+  # 후보 k번째의 시드 = design_base + k. 마음에 든 후보를 다시 뽑을 수 있게 한다.
+  design_base: 20260903
+  # 합성 시드는 문장 해시에서 유도한다. 이 값은 그 해시에 섞는 솔트.
+  # 같은 문장을 재합성하면 같은 결과가 나온다.
+  build_salt: 20260903
+
+paths:
+  candidates: out/candidates
+  voices: out/voices
+  # 마스터 WAV. 배포 인코딩은 여기서 분리된 단계로 처리한다.
+  masters: out/masters
+  dist: out/dist
+  # 배포 패키지. plan.json 기반 배치 결과가 여기 들어간다.
+  package: out/package
+  plan: out/plan.json
+  cache: .cache
+  # HuggingFace 캐시도 이 디렉터리 안에 둔다. 기본값(~/.cache/huggingface)을
+  # 쓰면 다른 구현과 캐시를 공유하게 된다.
+  hf_home: .cache/hf
+
+download:
+  # 대용량 파일에서 원격이 연결을 끊는 경우가 있다(WinError 10054).
+  # 병렬 스트림을 1로 줄이고 실패 시 이어받기를 재시도한다.
+  max_workers: 1
+  max_attempts: 6
+
+verify:
+  # 표본 클립에서 speaker embedding 을 재추출해 확정본과 코사인 비교한다.
+  # 실측 근거: 같은 음색 0.9815~0.9905, 다른 음색(voice_05) 0.9484~0.9618.
+  # 같은 모델·같은 언어라 절대값이 전반적으로 높으므로 임계는 그 사이에 둔다.
+  embedding_min_cosine: 0.97
+  # 필수 클립 8개는 항상 포함하고, 나머지는 이 개수만큼 무작위(시드 고정) 추출한다.
+  sample_size: 20
+  # 대조군. 이 음색과의 유사도가 임계보다 낮아야 측정이 유효하다.
+  control_voice: voice_05

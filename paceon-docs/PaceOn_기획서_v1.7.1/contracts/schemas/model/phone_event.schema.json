@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paceon.example/schemas/model/phone_event.schema.json",
+  "title": "PhoneEvent",
+  "x-source": "기획서 02·model-integration-contract.md; ai2 원문 schema 대조 전",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "t_ms",
+    "type",
+    "segment_idx",
+    "payload"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "t_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "type": {
+      "enum": [
+        "segment_start",
+        "segment_end",
+        "user_skip_segment",
+        "user_end_early",
+        "app_background",
+        "app_foreground"
+      ]
+    },
+    "segment_idx": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  }
+}

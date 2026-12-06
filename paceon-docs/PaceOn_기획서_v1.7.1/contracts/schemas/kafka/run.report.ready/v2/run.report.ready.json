@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paceon.example/schemas/kafka/run.report.ready.v2.json",
+  "title": "run.report.ready payload v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "event_version", "run_id", "user_id", "algo_version", "label", "processed_at"],
+  "properties": {
+    "event_id": {"type": "string", "format": "uuid"},
+    "event_version": {"const": 2},
+    "run_id": {"type": "string", "format": "uuid"},
+    "user_id": {"type": "integer", "minimum": 1},
+    "algo_version": {"type": "string", "minLength": 1},
+    "label": {"type": ["string", "null"], "enum": ["계획대로", "대체로", "벗어남", "미완료", null]},
+    "processed_at": {"type": "string", "format": "date-time"}
+  }
+}

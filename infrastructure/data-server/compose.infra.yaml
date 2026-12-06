@@ -1,0 +1,86 @@
+# Shared local Kafka/HDFS only. Keep the project name for existing networks/volumes.
+# One broker/DataNode; development configuration, not a two-host deployment.
+name: paceon-raw-dev
+services:
+  kafka-volume-init:
+    image: apache/kafka:3.9.1
+    user: root
+    entrypoint: ["chown", "1000:1000", "/kafka-data"]
+    volumes:
+      - kafka-data:/kafka-data
+  kafka:
+    image: apache/kafka:3.9.1
+    hostname: kafka
+    depends_on:
+      kafka-volume-init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:19092:19092"
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:19092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://localhost:19092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+    volumes:
+      - kafka-data:/tmp/kraft-combined-logs
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+    restart: unless-stopped
+  namenode:
+    image: apache/hadoop:3.4.1
+    hostname: namenode
+    user: root
+    environment:
+      HADOOP_CONF_DIR: /etc/paceon-hadoop
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - "mkdir -p /data/name; if [ ! -f /data/name/current/VERSION ]; then hdfs namenode -format -nonInteractive paceon-dev || exit 1; fi; exec hdfs namenode"
+    ports:
+      - "127.0.0.1:9870:9870"
+    volumes:
+      - ./hadoop:/etc/paceon-hadoop:ro
+      - namenode-data:/data/name
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS 'http://localhost:9870/webhdfs/v1/?op=GETFILESTATUS' >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+  datanode:
+    image: apache/hadoop:3.4.1
+    hostname: datanode
+    user: root
+    environment:
+      HADOOP_CONF_DIR: /etc/paceon-hadoop
+    entrypoint: ["/bin/bash", "-c"]
+    command: ["mkdir -p /data/blocks; exec hdfs datanode"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - ./hadoop:/etc/paceon-hadoop:ro
+      - datanode-data:/data/blocks
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9864/ >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+volumes:
+  kafka-data:
+  namenode-data:
+  datanode-data:

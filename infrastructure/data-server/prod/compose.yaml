@@ -1,0 +1,82 @@
+# 서버2 운영 애플리케이션. 플랫폼(Kafka/HDFS)은 paceon-data-platform 한 벌을 공유한다.
+#
+#   토픽 생성(최초 1회): docker compose --env-file /etc/paceon/data-server/prod.env --profile init run --rm topic-init
+#   기동:               docker compose --env-file /etc/paceon/data-server/prod.env up -d
+#
+# Java 러닝 워커는 아직 없다. worker-app은 컨테이너 이미지를 발행하지 않고,
+# 바인딩 조회와 결과 저장이 fixture라 운영 프로파일이 성립하지 않는다. (S15P21B210-129 참고)
+name: paceon-data-prod
+
+x-sink-common: &sink-common
+  image: "${PACEON_DATA_IMAGE:?PACEON_DATA_IMAGE is required}"
+  pull_policy: missing
+  restart: unless-stopped
+  stop_grace_period: 30s
+  networks:
+    - paceon-data-net
+  mem_limit: "768m"
+  cpus: "0.5"
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  summary-sink:
+    <<: *sink-common
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: "${KAFKA_BOOTSTRAP_SERVERS:?KAFKA_BOOTSTRAP_SERVERS is required}"
+      SUMMARY_TOPIC: "${SUMMARY_TOPIC:?SUMMARY_TOPIC is required}"
+      SUMMARY_GROUP: "${SUMMARY_GROUP:?SUMMARY_GROUP is required}"
+      SUMMARY_VERSION: "2"
+      WEBHDFS_URL: http://namenode:9870
+      SUMMARY_HDFS_ROOT: "${SUMMARY_HDFS_ROOT:?SUMMARY_HDFS_ROOT is required}"
+      # 이 값이 HDFS 경로 권한과 짝을 이룬다. hadoop(슈퍼유저)으로 두면 격리가 풀린다.
+      HDFS_USER: "${HDFS_USER:?HDFS_USER is required}"
+    command: ["consume"]
+
+  raw-sink:
+    <<: *sink-common
+    entrypoint: ["paceon-raw"]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: "${KAFKA_BOOTSTRAP_SERVERS:?KAFKA_BOOTSTRAP_SERVERS is required}"
+      RAW_TOPIC: "${RAW_TOPIC:?RAW_TOPIC is required}"
+      RAW_GROUP: "${RAW_GROUP:?RAW_GROUP is required}"
+      WEBHDFS_URL: http://namenode:9870
+      RAW_HDFS_ROOT: "${RAW_HDFS_ROOT:?RAW_HDFS_ROOT is required}"
+      HDFS_USER: "${HDFS_USER:?HDFS_USER is required}"
+
+  # 최초 1회. auto.create.topics.enable=false 이므로 토픽은 반드시 먼저 만들어야 한다.
+  # retention.bytes 는 파티션당 값이다. 파티션 3개면 실제 사용량은 3배가 된다.
+  topic-init:
+    profiles: ["init"]
+    image: apache/kafka:3.9.1
+    networks:
+      - paceon-data-net
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -e
+        create() {
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server "${KAFKA_BOOTSTRAP_SERVERS:?}" --create --if-not-exists \
+            --topic "$$1" --partitions "${TOPIC_PARTITIONS:-3}" --replication-factor 1 \
+            --config retention.ms="${TOPIC_RETENTION_MS:?}" \
+            --config retention.bytes="$$2" \
+            --config max.message.bytes="${TOPIC_MAX_MESSAGE_BYTES:-6291456}"
+        }
+        create "${RAW_TOPIC:?}" "${RAW_RETENTION_BYTES:?}"
+        create "${ENDED_TOPIC:?}" "${SUMMARY_RETENTION_BYTES:?}"
+        create "${SUMMARY_TOPIC:?}" "${SUMMARY_RETENTION_BYTES:?}"
+        create "${REPORT_READY_TOPIC:?}" "${SUMMARY_RETENTION_BYTES:?}"
+        create "${REPORT_READY_DLT_TOPIC:?}" "${SUMMARY_RETENTION_BYTES:?}"
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server "${KAFKA_BOOTSTRAP_SERVERS:?}" --list
+
+networks:
+  paceon-data-net:
+    name: paceon-data-net
+    external: true

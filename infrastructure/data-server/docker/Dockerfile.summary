@@ -1,0 +1,30 @@
+FROM python:3.12-slim-bookworm AS dependencies
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /app
+RUN pip install --no-cache-dir confluent-kafka==2.13.2 pyarrow==23.0.1 jsonschema==4.26.0 requests==2.32.5
+
+FROM dependencies AS spark-dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-headless && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir pyspark==3.5.6
+
+FROM dependencies AS runtime
+COPY data/pyproject.toml /app/data/pyproject.toml
+COPY data/pipeline-common /app/data/pipeline-common
+COPY data/kafka /app/data/kafka
+COPY data/hadoop /app/data/hadoop
+COPY data/spark /app/data/spark
+COPY data/analysis-worker /app/data/analysis-worker
+COPY data/model-service /app/data/model-service
+RUN pip install --no-cache-dir --no-deps /app/data
+ENTRYPOINT ["paceon-summary"]
+
+FROM runtime AS analysis
+COPY data/running-model /app/data/running-model
+RUN pip install --no-cache-dir --no-deps /app/data/running-model
+ENTRYPOINT ["paceon-analysis"]
+
+FROM spark-dependencies AS spark
+COPY --from=runtime /app/data /app/data
+RUN pip install --no-cache-dir --no-deps /app/data
+ENV HADOOP_USER_NAME=hadoop SPARK_LOCAL_IP=127.0.0.1
+ENTRYPOINT ["paceon-weekly"]

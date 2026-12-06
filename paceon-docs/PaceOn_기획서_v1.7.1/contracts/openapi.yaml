@@ -1,0 +1,2058 @@
+openapi: 3.0.3
+info:
+  title: PaceOn API
+  version: 1.0.0
+  description: |
+    PaceOn 앱, Spring Boot 백엔드, Python 데이터·모델 서버 사이의 REST API 명세입니다.
+
+    - 외부 API: `/api`
+    - 내부 모델 API: `/internal`
+    - 앱은 데이터·모델 서버를 직접 호출하지 않습니다.
+    - Kafka 계약(`run.raw`, `run.ended`, `run.reprocess`, `run.report.ready`)은
+      `PaceOn_API_명세서_v1.0.md`를 참고합니다.
+servers:
+  - url: http://localhost:8080
+    description: 로컬 백엔드
+  - url: https://api.example.com
+    description: 배포 환경 예시
+tags:
+  - name: Auth
+    description: Google 로그인과 토큰 관리
+  - name: User
+    description: 사용자 프로필과 동의
+  - name: RunnerState
+    description: 현재 러너 상태
+  - name: Prescription
+    description: 러닝 처방 생성과 조회
+  - name: TestRun
+    description: 초기 테스트 진행 상태
+  - name: Run
+    description: 러닝 세션, 30초 주기 v2 원문 배치, 완전성 확인, 종료, RPE
+  - name: Report
+    description: 러닝 결과와 주간 추이
+  - name: Ranking
+    description: 현재 주 거리·페이스 랭킹
+  - name: Badge
+    description: 뱃지 목록과 신규 획득
+  - name: InternalModel
+    description: 백엔드에서 데이터·모델 서버로 호출하는 내부 API
+security:
+  - bearerAuth: []
+
+paths:
+  /api/auth/google:
+    post:
+      tags: [Auth]
+      summary: Google 로그인 또는 최초 가입
+      operationId: googleLogin
+      description: Web Client ID audience로 Google ID Token을 검증합니다. Google ID Token 원문은 저장하거나 로그에 남기지 않습니다.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleLoginRequest'
+            example:
+              id_token: google-id-token
+              device_id: installation-uuid
+              platform: ANDROID
+      responses:
+        '200':
+          description: 로그인 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokenResponseEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Access Token 재발급
+      operationId: refreshAccessToken
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshTokenRequest'
+      responses:
+        '200':
+          description: 토큰 재발급 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokenResponseEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/auth/logout:
+    post:
+      tags: [Auth]
+      summary: 현재 기기 로그아웃
+      description: Access Token으로 인증한 뒤 요청한 기기의 Refresh Session 하나를 폐기합니다. 이미 폐기된 세션은 멱등 성공으로 처리하며, Redis 장애는 503으로 반환합니다.
+      operationId: logout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+      responses:
+        '204':
+          description: 로그아웃 성공
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/users/me:
+    get:
+      tags: [User]
+      summary: 내 정보 조회
+      description: 프로필 미완료 사용자도 200을 반환합니다. 미설정 프로필 필드는 null이며, heart_rate_consent=false와 consent_updated_at=null은 아직 동의 선택 이력이 없을 수 있음을 의미합니다.
+      operationId: getMyProfile
+      responses:
+        '200':
+          description: 사용자 정보
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileResponseEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    delete:
+      tags: [Auth]
+      summary: 회원 탈퇴
+      description: DB transaction에서 계정을 즉시 비활성화한 뒤 Refresh Session 전체 폐기를 best-effort로 시도합니다. Redis 폐기 실패도 204 응답을 유지하며, Access Token blacklist와 물리적 데이터 삭제 예약은 구현하지 않습니다. 비활성 사용자의 재요청도 멱등적으로 처리됩니다.
+      operationId: withdrawAccount
+      responses:
+        '204':
+          description: 탈퇴 요청 처리 성공
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/users/me/profile:
+    put:
+      tags: [User]
+      summary: 최초 프로필 설정
+      description: 프로필 최초 설정은 1회만 가능하며, 이미 완료된 사용자는 PROFILE_ALREADY_COMPLETED로 거부됩니다. heart_rate_consent의 true/false 선택 시각은 consent_updated_at에 기록됩니다.
+      operationId: completeProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileSetupRequest'
+      responses:
+        '200':
+          description: 프로필 설정 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileResponseEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/users/nickname/availability:
+    get:
+      tags: [User]
+      summary: 닉네임 중복 확인
+      description: 현재 사용자의 닉네임과 casing variant는 available=true이며, 다른 사용자(비활성 사용자 포함)가 사용 중이면 false입니다.
+      operationId: checkNicknameAvailability
+      parameters:
+        - name: nickname
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 8
+            pattern: '^[가-힣A-Za-z0-9]+$'
+          example: 러너온
+      responses:
+        '200':
+          description: 닉네임 사용 가능 여부
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NicknameAvailabilityResponseEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/users/me/nickname:
+    patch:
+      tags: [User]
+      summary: 닉네임 변경
+      description: 프로필 완료 사용자만 변경할 수 있습니다. 동일 nickname 요청은 성공하며, casing만 다른 값도 실제 변경으로 처리합니다. 입력 원문 casing은 보존됩니다.
+      operationId: updateNickname
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NicknameUpdateRequest'
+      responses:
+        '200':
+          description: 닉네임 변경 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NicknameUpdateResponseEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/users/me/body-profile:
+    patch:
+      tags: [User]
+      summary: 신체정보 수정
+      description: 프로필 완료 사용자의 신체정보 부분 수정입니다. birth_year, height_cm, weight_kg 중 하나 이상을 보내야 하며, 미포함 필드는 유지됩니다. 명시적 null과 unknown field는 400으로 거부됩니다.
+      operationId: updateBodyProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BodyProfileUpdateRequest'
+      responses:
+        '200':
+          description: 신체정보 수정 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileResponseEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/users/me/consents/heart-rate:
+    patch:
+      tags: [User]
+      summary: 심박 데이터 동의 변경
+      description: 프로필 완료 사용자의 심박 데이터 동의를 변경합니다. 응답 updated_at은 User.updated_at이 아니라 마지막 실제 동의 변경 시각인 consent_updated_at입니다. 동일 값 재요청은 timestamp를 변경하지 않고 성공합니다.
+      operationId: updateHeartRateConsent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HeartRateConsentRequest'
+      responses:
+        '200':
+          description: 동의 상태 변경 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HeartRateConsentResponseEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/runner-state:
+    get:
+      tags: [RunnerState]
+      summary: 현재 러너 상태 조회
+      operationId: getRunnerState
+      responses:
+        '200':
+          description: 러너 상태. 초기화 전에는 state가 null입니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunnerStateResponseEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/prescriptions:
+    post:
+      tags: [Prescription]
+      summary: 다음 1회 러닝 처방 생성
+      operationId: createPrescription
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrescriptionCreateRequest'
+      responses:
+        '201':
+          description: 처방 생성 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrescriptionResponseEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/prescriptions/{prescription_id}:
+    get:
+      tags: [Prescription]
+      summary: 처방 상세 조회
+      operationId: getPrescription
+      parameters:
+        - $ref: '#/components/parameters/PrescriptionId'
+      responses:
+        '200':
+          description: 처방과 세부 구간
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrescriptionResponseEnvelope'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/test-runs/status:
+    get:
+      tags: [TestRun]
+      summary: 초기 테스트 진행 상태와 다음 테스트 조회
+      operationId: getTestRunStatus
+      responses:
+        '200':
+          description: 테스트 진행 상태
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestRunStatusResponseEnvelope'
+
+  /api/runs:
+    post:
+      tags: [Run]
+      summary: 테스트 또는 처방 러닝 세션 생성
+      description: R1, R2, R3, 재테스트와 DAILY 러닝이 같은 엔드포인트를 사용합니다.
+      operationId: createRun
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunCreateRequest'
+      responses:
+        '201':
+          description: 러닝 세션 생성 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunCreateResponseEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+    get:
+      tags: [Report]
+      summary: 완료된 러닝 기록 목록 조회
+      operationId: listRuns
+      parameters:
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+        - name: run_type
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/RunType'
+      responses:
+        '200':
+          description: 최근 순 러닝 목록
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunListResponseEnvelope'
+
+  /api/runs/{run_id}/batches/{batch_id}:
+    put:
+      tags: [Run]
+      summary: 30초 주기 v2 원문 배치 접수
+      description: |
+        `RUN_METRICS_BATCH` schemaVersion 2 원문을 필드명·값·단위·측정 시각·null까지 그대로 저장합니다.
+        같은 사용자·run_id·batch_id와 같은 본문은 멱등 성공이고, 다른 본문은 409입니다.
+        30초는 업로드 시도 주기이며 측정 주기나 고정 샘플 개수가 아닙니다.
+        경로와 본문의 러닝·배치 ID가 같아야 하며 samples는 1~60개의 연속 seq여야 합니다.
+      operationId: putRunMetricsBatch
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+        - $ref: '#/components/parameters/BatchId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunMetricsBatchRequest'
+      responses:
+        '201':
+          description: 원본과 분석 이벤트 발행 의무를 최초로 영속 저장함
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunBatchReceiptResponseEnvelope'
+        '200':
+          description: 동일 본문 재전송. duplicate=true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunBatchReceiptResponseEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/runs/{run_id}/transfer-status:
+    get:
+      tags: [Run]
+      summary: 배치 수신 및 누락 상태 조회
+      operationId: getRunTransferStatus
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      responses:
+        '200':
+          description: 현재까지 영속 저장한 고유 샘플과 누락 범위
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunTransferStatusResponseEnvelope'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/runs/{run_id}/stream-end:
+    put:
+      tags: [Run]
+      summary: v2 스트림 종료 선언 및 완전성 확인
+      description: |
+        종료 선언이 먼저 도착해도 저장하고 누락 배치를 기다립니다.
+        모든 고유 순번을 확인한 경우에만 최종 분석을 예약합니다.
+        경로의 run_id와 본문의 clientRunId가 같아야 합니다.
+      operationId: putRunStreamEnd
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunMetricsStreamEndRequest'
+      responses:
+        '202':
+          description: 종료 선언 접수. 누락 대기 또는 사후 분석 예약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunStreamEndResponseEnvelope'
+        '200':
+          description: 동일 종료 선언 재전송의 현재 상태
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunStreamEndResponseEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/runs/{run_id}/events:
+    post:
+      tags: [Run]
+      summary: 폰 구간 이벤트 전송
+      description: v2 원문 배치를 변경하지 않도록 폰 이벤트는 별도 저장합니다.
+      operationId: postRunPhoneEvents
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunPhoneEventsRequest'
+      responses:
+        '201':
+          description: 폰 이벤트 저장 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunPhoneEventsResponseEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/runs/{run_id}/rpe:
+    put:
+      tags: [Run]
+      summary: 러닝 체감 강도 입력
+      operationId: putRunRpe
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunRpeRequest'
+      responses:
+        '202':
+          description: RPE 저장 및 필요 시 재처리 예약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunRpeResponseEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/runs/{run_id}/report:
+    get:
+      tags: [Report]
+      summary: 러닝 리포트 조회
+      description: 분석 중에도 200을 반환하고 report_status와 result로 상태를 구분합니다.
+      operationId: getRunReport
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      responses:
+        '200':
+          description: 러닝 리포트 또는 처리 상태
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunReportResponseEnvelope'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/reports/weekly:
+    get:
+      tags: [Report]
+      summary: 최근 주간 러닝 추이 조회
+      operationId: getWeeklyReports
+      parameters:
+        - name: weeks
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 12
+            default: 8
+      responses:
+        '200':
+          description: 주간 집계
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeeklyReportResponseEnvelope'
+
+  /api/rankings/weekly/current:
+    get:
+      tags: [Ranking]
+      summary: 현재 주 동일 티어 랭킹 조회
+      operationId: getCurrentWeeklyRanking
+      parameters:
+        - name: metric
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [DISTANCE, PACE]
+            default: DISTANCE
+        - name: tier
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 5
+      responses:
+        '200':
+          description: 현재 주 랭킹
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RankingResponseEnvelope'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/badges:
+    get:
+      tags: [Badge]
+      summary: 전체 뱃지와 내 획득·진행 상태 조회
+      operationId: listBadges
+      responses:
+        '200':
+          description: 뱃지 목록
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadgeListResponseEnvelope'
+
+  /api/runs/{run_id}/badges/new:
+    get:
+      tags: [Badge]
+      summary: 특정 러닝으로 신규 획득한 뱃지 조회
+      operationId: getNewBadgesForRun
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      responses:
+        '200':
+          description: 신규 획득 뱃지. 없으면 빈 배열입니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewBadgesResponseEnvelope'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /internal/model/prescriptions/build:
+    post:
+      tags: [InternalModel]
+      summary: 러너 상태 기반 처방 계산
+      description: 백엔드가 호출하며 데이터 서버는 계산 결과만 반환합니다.
+      operationId: buildPrescriptionInternal
+      security:
+        - serviceToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InternalPrescriptionBuildRequest'
+      responses:
+        '200':
+          description: 처방 계산 결과
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalPrescriptionBuildResponseEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /internal/health:
+    get:
+      tags: [InternalModel]
+      summary: 데이터·모델 서버 상태 확인
+      operationId: getInternalModelHealth
+      security:
+        - serviceToken: []
+      responses:
+        '200':
+          description: 정상
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, model_loaded]
+                properties:
+                  status:
+                    type: string
+                    enum: [UP]
+                  model_loaded:
+                    type: boolean
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    serviceToken:
+      type: http
+      scheme: bearer
+      bearerFormat: ServiceToken
+
+  parameters:
+    RunId:
+      name: run_id
+      in: path
+      required: true
+      description: 워치 sessionId와 동일한 외부 러닝 UUID
+      schema:
+        type: string
+        format: uuid
+    BatchId:
+      name: batch_id
+      in: path
+      required: true
+      description: 폰이 v2 전송 배치를 확정할 때 생성하고 재시도에도 유지하는 UUID
+      schema:
+        type: string
+        format: uuid
+    PrescriptionId:
+      name: prescription_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema:
+        type: string
+        maxLength: 64
+
+  responses:
+    BadRequest:
+      description: 요청 형식 또는 값 오류
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: 인증 실패
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: 권한 또는 현재 상태 조건 불충족
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: 대상 없음
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: 중복 또는 멱등 키 충돌
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    UnprocessableEntity:
+      description: 형식은 맞지만 현재 상태에서 처리할 수 없음
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ServiceUnavailable:
+      description: 모델 또는 인증 저장소가 일시적으로 unavailable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    InternalServerError:
+      description: 서버 설정 또는 내부 처리 오류
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error, trace_id]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              example: PROFILE_INCOMPLETE
+            message:
+              type: string
+              example: 프로필 설정을 완료해 주세요.
+            details:
+              type: object
+              additionalProperties: true
+              nullable: true
+        trace_id:
+          type: string
+
+    GoogleLoginRequest:
+      type: object
+      required: [id_token, device_id, platform]
+      properties:
+        id_token:
+          type: string
+          minLength: 1
+        device_id:
+          type: string
+          minLength: 1
+          maxLength: 100
+        platform:
+          type: string
+          enum: [ANDROID]
+
+    RefreshTokenRequest:
+      type: object
+      required: [refresh_token, device_id]
+      properties:
+        refresh_token:
+          type: string
+          minLength: 1
+        device_id:
+          type: string
+          minLength: 1
+          maxLength: 100
+
+    LogoutRequest:
+      type: object
+      required: [refresh_token, device_id]
+      properties:
+        refresh_token:
+          type: string
+          minLength: 1
+        device_id:
+          type: string
+          minLength: 1
+          maxLength: 100
+
+    AuthTokenResponseEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/AuthTokenResponse'
+
+    AuthTokenResponse:
+      type: object
+      required: [access_token, refresh_token, token_type, expires_in, profile_completed]
+      properties:
+        access_token:
+          type: string
+        refresh_token:
+          type: string
+        token_type:
+          type: string
+          enum: [Bearer]
+        expires_in:
+          type: integer
+          format: int64
+          description: Access Token 남은 유효시간(초)
+          example: 1800
+        profile_completed:
+          type: boolean
+          description: false이면 프로필 설정 화면으로 분기합니다.
+
+    ProfileSetupRequest:
+      type: object
+      required: [nickname, birth_year, height_cm, weight_kg, heart_rate_consent]
+      properties:
+        nickname:
+          type: string
+          minLength: 1
+          maxLength: 8
+          pattern: '^[가-힣A-Za-z0-9]+$'
+        birth_year:
+          type: integer
+          minimum: 1900
+          description: 현재 서버 연도 이하
+        height_cm:
+          type: number
+          minimum: 50.0
+          maximum: 250.0
+          multipleOf: 0.1
+          description: 유효 소수점 최대 1자리이며 서버 반올림은 하지 않습니다.
+        weight_kg:
+          type: number
+          minimum: 10.0
+          maximum: 300.0
+          multipleOf: 0.1
+          description: 유효 소수점 최대 1자리이며 서버 반올림은 하지 않습니다.
+        heart_rate_consent:
+          type: boolean
+
+    UserProfileResponseEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/UserProfile'
+
+    UserProfile:
+      type: object
+      description: profile_completed=false이면 프로필 필드는 null일 수 있습니다. heart_rate_consent=false와 consent_updated_at=null은 아직 동의 선택 이력이 없을 수 있음을 의미합니다.
+      required: [nickname, birth_year, height_cm, weight_kg, profile_completed, heart_rate_consent, consent_updated_at, created_at, updated_at]
+      properties:
+        nickname:
+          type: string
+          nullable: true
+        birth_year:
+          type: integer
+          nullable: true
+        height_cm:
+          type: number
+          nullable: true
+        weight_kg:
+          type: number
+          nullable: true
+        profile_completed:
+          type: boolean
+        heart_rate_consent:
+          type: boolean
+        consent_updated_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+          description: User entity가 마지막으로 수정된 시각
+
+    NicknameAvailabilityResponseEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [available]
+          properties:
+            available:
+              type: boolean
+
+    NicknameUpdateRequest:
+      type: object
+      required: [nickname]
+      properties:
+        nickname:
+          type: string
+          minLength: 1
+          maxLength: 8
+          pattern: '^[가-힣A-Za-z0-9]+$'
+
+    NicknameUpdateResponseEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [nickname, updated_at]
+          properties:
+            nickname:
+              type: string
+            updated_at:
+              type: string
+              format: date-time
+              description: nickname 변경으로 User entity가 마지막으로 수정된 시각
+
+    BodyProfileUpdateRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        birth_year:
+          type: integer
+          minimum: 1900
+          description: 현재 서버 연도 이하
+        height_cm:
+          type: number
+          minimum: 50.0
+          maximum: 250.0
+          multipleOf: 0.1
+        weight_kg:
+          type: number
+          minimum: 10.0
+          maximum: 300.0
+          multipleOf: 0.1
+
+    HeartRateConsentRequest:
+      type: object
+      required: [granted]
+      properties:
+        granted:
+          type: boolean
+
+    HeartRateConsentResponseEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [granted, updated_at]
+          properties:
+            granted:
+              type: boolean
+            updated_at:
+              type: string
+              format: date-time
+              nullable: true
+              description: 마지막 실제 심박 동의 변경 시각(consent_updated_at). 기존 비정상 데이터에서는 null일 수 있습니다.
+
+    RunnerStateResponseEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [status]
+          properties:
+            status:
+              type: string
+              enum: [NOT_READY, READY]
+            state:
+              $ref: '#/components/schemas/RunnerState'
+            next_action:
+              allOf:
+                - $ref: '#/components/schemas/RunType'
+              nullable: true
+            updated_at:
+              type: string
+              format: date-time
+              nullable: true
+
+    RunnerState:
+      type: object
+      nullable: true
+      additionalProperties: true
+      properties:
+        tier:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        confidence:
+          type: string
+          enum: [low, medium, high]
+        zones:
+          type: array
+          items:
+            $ref: '#/components/schemas/RunnerZone'
+        race_equiv:
+          type: object
+          additionalProperties:
+            type: integer
+        max_session_km:
+          type: number
+        last_test_at:
+          type: string
+          format: date
+          nullable: true
+        next_test_due_at:
+          type: string
+          format: date
+          nullable: true
+
+    RunnerZone:
+      type: object
+      required: [zone, label, pace_sec_per_km]
+      properties:
+        zone:
+          $ref: '#/components/schemas/Zone'
+        label:
+          type: string
+        pace_sec_per_km:
+          type: array
+          minItems: 2
+          maxItems: 2
+          items:
+            type: integer
+        hr_bpm:
+          type: array
+          nullable: true
+          minItems: 2
+          maxItems: 2
+          items:
+            type: integer
+
+    Zone:
+      type: string
+      enum: [Z1, Z2, Z3, Z4, Z5]
+
+    PrescriptionCreateRequest:
+      type: object
+      required: [requested_zone, available_min]
+      properties:
+        requested_zone:
+          $ref: '#/components/schemas/Zone'
+        available_min:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 240
+
+    PrescriptionResponseEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Prescription'
+
+    Prescription:
+      type: object
+      required:
+        - prescription_id
+        - requested_zone
+        - built_zone
+        - available_min
+        - target_distance_m
+        - capped
+        - flags
+        - segments
+        - created_at
+      properties:
+        prescription_id:
+          type: integer
+          format: int64
+        requested_zone:
+          $ref: '#/components/schemas/Zone'
+        built_zone:
+          $ref: '#/components/schemas/Zone'
+        available_min:
+          type: integer
+        target_distance_m:
+          type: integer
+        capped:
+          type: boolean
+        flags:
+          type: array
+          items:
+            type: string
+        segments:
+          type: array
+          items:
+            $ref: '#/components/schemas/PrescriptionSegment'
+        created_at:
+          type: string
+          format: date-time
+
+    PrescriptionSegment:
+      type: object
+      required: [segment_no, segment_type, duration_s, target_pace_sec_per_km]
+      properties:
+        segment_no:
+          type: integer
+          minimum: 0
+        segment_type:
+          type: string
+          enum: [WU, E, M, T, I, JOG, CD]
+        duration_s:
+          type: integer
+          minimum: 1
+        target_pace_sec_per_km:
+          type: integer
+          minimum: 1
+        target_hr_bpm:
+          type: integer
+          nullable: true
+
+    TestRunStatusResponseEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [initialization_status, tests]
+          properties:
+            initialization_status:
+              type: string
+              enum: [NOT_STARTED, IN_PROGRESS, READY, BEGINNER_READY]
+            tests:
+              type: object
+              required: [r1, r2, r3]
+              properties:
+                r1:
+                  $ref: '#/components/schemas/TestStepStatus'
+                r2:
+                  $ref: '#/components/schemas/TestStepStatus'
+                r3:
+                  $ref: '#/components/schemas/TestStepStatus'
+            next_run_type:
+              allOf:
+                - $ref: '#/components/schemas/RunType'
+              nullable: true
+            retest_due_at:
+              type: string
+              format: date
+              nullable: true
+
+    TestStepStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [LOCKED, AVAILABLE, RUNNING, PROCESSING, COMPLETED, INVALID]
+        run_id:
+          type: string
+          format: uuid
+          nullable: true
+
+    RunType:
+      type: string
+      enum: [TEST_EASY20, TEST_6MIN, TEST_12MIN, DAILY, RETEST_12MIN]
+
+    RunStatus:
+      type: string
+      enum: [CREATED, RUNNING, PAUSED, ENDED, PROCESSING, COMPLETED, FAILED]
+
+    ReportStatus:
+      type: string
+      enum: [PENDING, PROCESSING, READY, FAILED]
+
+    RunCreateRequest:
+      type: object
+      required: [run_id, run_type]
+      properties:
+        run_id:
+          type: string
+          format: uuid
+        run_type:
+          $ref: '#/components/schemas/RunType'
+        prescription_id:
+          type: integer
+          format: int64
+          nullable: true
+
+    RunCreateResponseEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [run_id, run_type, status, created_at]
+          properties:
+            run_id:
+              type: string
+              format: uuid
+            run_type:
+              $ref: '#/components/schemas/RunType'
+            status:
+              $ref: '#/components/schemas/RunStatus'
+            created_at:
+              type: string
+              format: date-time
+
+    RunMetricsBatchRequest:
+      type: object
+      description: 워치 실측 v2 구조를 변경하지 않은 폰→서버 전송 배치
+      required:
+        - type
+        - schemaVersion
+        - batchId
+        - clientRunId
+        - sequenceStart
+        - sequenceEnd
+        - sampleCount
+        - samples
+      properties:
+        type:
+          type: string
+          enum: [RUN_METRICS_BATCH]
+        schemaVersion:
+          type: integer
+          enum: [2]
+        batchId:
+          type: string
+          format: uuid
+          example: 11111111-1111-4111-8111-111111111111
+        clientRunId:
+          type: string
+          format: uuid
+          example: ad78fbd1-ea09-4837-b7fe-aa9ab82bad3a
+        sequenceStart:
+          type: integer
+          format: int64
+          minimum: 0
+          example: 179
+        sequenceEnd:
+          type: integer
+          format: int64
+          minimum: 0
+          example: 179
+        sampleCount:
+          type: integer
+          minimum: 1
+          maximum: 60
+          example: 1
+        samples:
+          type: array
+          minItems: 1
+          maxItems: 60
+          items:
+            $ref: '#/components/schemas/RunMetricSampleV2'
+
+    RunMetricSampleV2:
+      type: object
+      required: [seq, capturedAt, heartRate, pace, speed, distance, location, state]
+      properties:
+        seq:
+          type: integer
+          format: int64
+          minimum: 0
+        capturedAt:
+          type: string
+          format: date-time
+          example: '2026-09-10T15:50:01.069Z'
+        heartRate:
+          allOf:
+            - $ref: '#/components/schemas/HeartRateMeasurementV2'
+          nullable: true
+        pace:
+          allOf:
+            - $ref: '#/components/schemas/PaceMeasurementV2'
+          nullable: true
+        speed:
+          allOf:
+            - $ref: '#/components/schemas/SpeedMeasurementV2'
+          nullable: true
+        distance:
+          allOf:
+            - $ref: '#/components/schemas/DistanceMeasurementV2'
+          nullable: true
+        location:
+          allOf:
+            - $ref: '#/components/schemas/LocationMeasurementV2'
+          nullable: true
+        state:
+          type: string
+          description: 워치가 보낸 상태 문자열을 변환하지 않고 저장
+          example: ACTIVE
+
+    HeartRateMeasurementV2:
+      type: object
+      required: [value, sampledAt, measurementStatus, provider, providerStatus]
+      properties:
+        value:
+          type: integer
+          description: bpm
+        sampledAt:
+          type: string
+          format: date-time
+        measurementStatus:
+          type: string
+          nullable: true
+          example: VALID
+        provider:
+          type: string
+          nullable: true
+          example: HEALTH_SERVICES
+        providerStatus:
+          type: string
+          nullable: true
+
+    PaceMeasurementV2:
+      type: object
+      required: [secondsPerKm, sampledAt]
+      properties:
+        secondsPerKm:
+          type: number
+          format: double
+          description: 초/km
+          example: 534.96
+        sampledAt:
+          type: string
+          format: date-time
+
+    SpeedMeasurementV2:
+      type: object
+      required: [metersPerSecond, sampledAt]
+      properties:
+        metersPerSecond:
+          type: number
+          format: double
+          example: 1.86899995803833
+        sampledAt:
+          type: string
+          format: date-time
+
+    DistanceMeasurementV2:
+      type: object
+      required: [meters, calculatedAt]
+      properties:
+        meters:
+          type: number
+          format: double
+          description: 러닝 전체 누적 거리(m)
+        calculatedAt:
+          type: string
+          format: date-time
+
+    LocationMeasurementV2:
+      type: object
+      required:
+        - latitude
+        - longitude
+        - altitudeMeters
+        - bearingDegrees
+        - horizontalAccuracyMeters
+        - verticalAccuracyMeters
+        - sampledAt
+      properties:
+        latitude:
+          type: number
+          format: double
+          example: 36.357124
+        longitude:
+          type: number
+          format: double
+          example: 127.3435524
+        altitudeMeters:
+          type: number
+          format: double
+          nullable: true
+        bearingDegrees:
+          type: number
+          format: double
+          nullable: true
+        horizontalAccuracyMeters:
+          type: number
+          format: double
+          nullable: true
+          example: 8
+        verticalAccuracyMeters:
+          type: number
+          format: double
+          nullable: true
+        sampledAt:
+          type: string
+          format: date-time
+          example: '2026-09-10T15:50:01.170Z'
+
+    PhoneEvent:
+      type: object
+      required: [occurred_at_ms, event_type]
+      properties:
+        occurred_at_ms:
+          type: integer
+          format: int64
+        event_type:
+          type: string
+          enum:
+            - SEGMENT_START
+            - SEGMENT_END
+            - USER_SKIP_SEGMENT
+            - USER_END_EARLY
+            - APP_BACKGROUND
+            - APP_FOREGROUND
+        segment_no:
+          type: integer
+          nullable: true
+          minimum: 0
+
+    RunPhoneEventsRequest:
+      type: object
+      required: [events]
+      properties:
+        events:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/PhoneEvent'
+
+    RunPhoneEventsResponseEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [run_id, accepted_count]
+          properties:
+            run_id:
+              type: string
+              format: uuid
+            accepted_count:
+              type: integer
+              minimum: 1
+
+    RunBatchReceiptResponseEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required:
+            - clientRunId
+            - batchId
+            - sequenceStart
+            - sequenceEnd
+            - sampleCount
+            - durablyStored
+            - duplicate
+          properties:
+            clientRunId:
+              type: string
+              format: uuid
+            batchId:
+              type: string
+              format: uuid
+            sequenceStart:
+              type: integer
+              format: int64
+            sequenceEnd:
+              type: integer
+              format: int64
+            sampleCount:
+              type: integer
+            durablyStored:
+              type: boolean
+            duplicate:
+              type: boolean
+
+    RunTransferStatus:
+      type: string
+      enum: [RECEIVING, WAITING_FOR_SAMPLES, COMPLETE]
+
+    MissingSequenceRange:
+      type: object
+      required: [from, to]
+      properties:
+        from:
+          type: integer
+          format: int64
+        to:
+          type: integer
+          format: int64
+
+    RunTransferStatusData:
+      type: object
+      required:
+        - run_id
+        - stream_end_received
+        - received_unique_sample_count
+        - missing_ranges
+        - transfer_status
+      properties:
+        run_id:
+          type: string
+          format: uuid
+        stream_end_received:
+          type: boolean
+        expected_sample_count:
+          type: integer
+          nullable: true
+          minimum: 0
+        last_sequence:
+          type: integer
+          format: int64
+          nullable: true
+          minimum: 0
+        received_unique_sample_count:
+          type: integer
+          minimum: 0
+        missing_ranges:
+          type: array
+          items:
+            $ref: '#/components/schemas/MissingSequenceRange'
+        transfer_status:
+          $ref: '#/components/schemas/RunTransferStatus'
+
+    RunTransferStatusResponseEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/RunTransferStatusData'
+
+    RunMetricsStreamEndRequest:
+      type: object
+      required: [type, schemaVersion, clientRunId, totalSampleCount, lastSequence]
+      properties:
+        type:
+          type: string
+          enum: [RUN_METRICS_STREAM_ENDED]
+        schemaVersion:
+          type: integer
+          enum: [2]
+        clientRunId:
+          type: string
+          format: uuid
+        totalSampleCount:
+          type: integer
+          minimum: 0
+        lastSequence:
+          type: integer
+          format: int64
+          minimum: 0
+
+    RunStreamEndResponseEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          allOf:
+            - $ref: '#/components/schemas/RunTransferStatusData'
+            - type: object
+              required: [processing_started]
+              properties:
+                processing_started:
+                  type: boolean
+
+    RunRpeRequest:
+      type: object
+      required: [rpe_cr10]
+      properties:
+        rpe_cr10:
+          type: integer
+          minimum: 0
+          maximum: 10
+
+    RunRpeResponseEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [run_id, rpe_cr10, reprocessing]
+          properties:
+            run_id:
+              type: string
+              format: uuid
+            rpe_cr10:
+              type: integer
+              minimum: 0
+              maximum: 10
+            reprocessing:
+              type: boolean
+
+    RunReportResponseEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [run_id, run_type, report_status]
+          properties:
+            run_id:
+              type: string
+              format: uuid
+            run_type:
+              $ref: '#/components/schemas/RunType'
+            report_status:
+              $ref: '#/components/schemas/ReportStatus'
+            result:
+              allOf:
+                - $ref: '#/components/schemas/RunResult'
+              nullable: true
+            error:
+              type: object
+              nullable: true
+              additionalProperties: true
+
+    RunResult:
+      type: object
+      required:
+        - distance_m
+        - elapsed_s
+        - duration_s
+        - report
+        - processed_at
+      properties:
+        distance_m:
+          type: number
+        elapsed_s:
+          type: integer
+        duration_s:
+          type: integer
+        avg_pace_sec_per_km:
+          type: integer
+          nullable: true
+        avg_hr_bpm:
+          type: integer
+          nullable: true
+        report:
+          $ref: '#/components/schemas/ReportJson'
+        processed_at:
+          type: string
+          format: date-time
+
+    ReportJson:
+      type: object
+      additionalProperties: true
+      properties:
+        verdict:
+          type: object
+          nullable: true
+          additionalProperties: true
+        segments:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        splits:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        pauses:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        condition:
+          type: object
+          nullable: true
+          additionalProperties: true
+        level:
+          type: object
+          additionalProperties: true
+        data_notes:
+          type: array
+          items:
+            type: string
+        rpe:
+          type: object
+          additionalProperties: true
+
+    RunListResponseEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/RunListItem'
+            next_cursor:
+              type: string
+              nullable: true
+
+    RunListItem:
+      type: object
+      required: [run_id, run_type, report_status, created_at]
+      properties:
+        run_id:
+          type: string
+          format: uuid
+        run_type:
+          $ref: '#/components/schemas/RunType'
+        report_status:
+          $ref: '#/components/schemas/ReportStatus'
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        ended_at:
+          type: string
+          format: date-time
+          nullable: true
+        distance_m:
+          type: number
+          nullable: true
+        duration_s:
+          type: integer
+          nullable: true
+        avg_pace_sec_per_km:
+          type: integer
+          nullable: true
+        avg_hr_bpm:
+          type: integer
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+
+    WeeklyReportResponseEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [timezone, weeks]
+          properties:
+            timezone:
+              type: string
+              example: Asia/Seoul
+            weeks:
+              type: array
+              items:
+                $ref: '#/components/schemas/WeeklyReportItem'
+
+    WeeklyReportItem:
+      type: object
+      required: [week_start, week_end, run_count, distance_m, duration_s]
+      properties:
+        week_start:
+          type: string
+          format: date
+        week_end:
+          type: string
+          format: date
+        run_count:
+          type: integer
+        distance_m:
+          type: number
+        duration_s:
+          type: integer
+        avg_pace_sec_per_km:
+          type: integer
+          nullable: true
+
+    RankingResponseEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [week_start, week_end, metric, selected_tier, my_tier, top, neighbors]
+          properties:
+            week_start:
+              type: string
+              format: date-time
+            week_end:
+              type: string
+              format: date-time
+            metric:
+              type: string
+              enum: [DISTANCE, PACE]
+            selected_tier:
+              type: integer
+              minimum: 1
+              maximum: 5
+            my_tier:
+              type: integer
+              minimum: 1
+              maximum: 5
+            top:
+              type: array
+              items:
+                $ref: '#/components/schemas/RankingEntry'
+            me:
+              allOf:
+                - $ref: '#/components/schemas/RankingEntry'
+              nullable: true
+            neighbors:
+              type: array
+              items:
+                $ref: '#/components/schemas/RankingEntry'
+
+    RankingEntry:
+      type: object
+      required: [rank, nickname, tier, distance_m, is_me]
+      properties:
+        rank:
+          type: integer
+        nickname:
+          type: string
+        tier:
+          type: integer
+          minimum: 1
+          maximum: 5
+        distance_m:
+          type: integer
+          format: int64
+        best_1km_pace_s:
+          type: integer
+          nullable: true
+        is_me:
+          type: boolean
+
+    BadgeListResponseEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/BadgeProgress'
+
+    BadgeProgress:
+      type: object
+      required:
+        - badge_code
+        - category
+        - name
+        - description
+        - criteria_type
+        - criteria_params
+        - current_value
+        - earned
+      properties:
+        badge_code:
+          type: string
+        category:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        criteria_type:
+          type: string
+        criteria_params:
+          type: object
+          additionalProperties: true
+        current_value:
+          type: integer
+          format: int64
+        earned:
+          type: boolean
+        earned_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    NewBadgesResponseEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [run_id, badges]
+          properties:
+            run_id:
+              type: string
+              format: uuid
+            badges:
+              type: array
+              items:
+                type: object
+                required: [badge_code, name, category, earned_at]
+                properties:
+                  badge_code:
+                    type: string
+                  name:
+                    type: string
+                  category:
+                    type: string
+                  earned_at:
+                    type: string
+                    format: date-time
+
+    InternalPrescriptionBuildRequest:
+      type: object
+      required: [request_id, user_id, requested_zone, available_min, profile, runner_state]
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        user_id:
+          type: integer
+        requested_zone:
+          $ref: '#/components/schemas/Zone'
+        available_min:
+          type: integer
+          minimum: 1
+        profile:
+          type: object
+          required: [birth_year, height_cm, weight_kg, heart_rate_consent]
+          properties:
+            birth_year:
+              type: integer
+            height_cm:
+              type: number
+            weight_kg:
+              type: number
+            heart_rate_consent:
+              type: boolean
+        runner_state:
+          $ref: '#/components/schemas/RunnerState'
+
+    InternalPrescriptionBuildResponseEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required:
+            - requested_zone
+            - built_zone
+            - available_min
+            - target_distance_m
+            - capped
+            - flags
+            - segments
+            - model_context
+          properties:
+            requested_zone:
+              $ref: '#/components/schemas/Zone'
+            built_zone:
+              $ref: '#/components/schemas/Zone'
+            available_min:
+              type: integer
+            target_distance_m:
+              type: integer
+            capped:
+              type: boolean
+            flags:
+              type: array
+              items:
+                type: string
+            segments:
+              type: array
+              items:
+                $ref: '#/components/schemas/PrescriptionSegment'
+            model_context:
+              type: object
+              additionalProperties: true
+              description: 후속 러닝 분석을 위해 백엔드가 저장하는 모델 원본 컨텍스트

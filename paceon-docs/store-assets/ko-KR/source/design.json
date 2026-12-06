@@ -1,0 +1,21 @@
+{
+  "size": [1080, 1920],
+  "screen": {"x": 196, "y": 360, "width": 688, "radius": 32},
+  "poster_text": {"title_x": 72, "title_y": 104, "title_size": 70, "line_height": 84, "subtitle_x": 74, "subtitle_y": 282, "subtitle_size": 30},
+  "palette": {"background": "#F0ECFF", "ink": "#202337", "primary": "#6250D8", "muted": "#68617F"},
+  "banner": {"id": "feature-graphic", "title": ["러닝의 시작을", "내 페이스로"], "subtitle": "나에게 맞는 러닝 코칭", "layout": {"title_x": 104, "title_y": 172, "title_size": 72, "line_height": 84, "subtitle_x": 106, "subtitle_y": 350, "subtitle_size": 28, "logo_x": 105, "logo_y": 104, "logo_width": 160}, "alt": "연보라색 배경에서 달리는 토끼 캐릭터와 함께 러닝의 시작을 내 페이스로라는 PaceOn의 메시지를 보여주는 배너"},
+  "posters": [
+    {"id": "01-home", "title": ["내 페이스로", "시작하는 러닝"], "subtitle": "오늘의 목표부터, 나에게 맞게", "alt": "PaceOn 홈에서 오늘의 목표 거리 4.8km와 목표 페이스 6분 15초, 이번 주 러닝 12.4km를 확인하는 화면"},
+    {"id": "02-plan", "title": ["오늘의 목표,", "나에게 맞게"], "subtitle": "시간과 강도에 맞춘 구간별 러닝 계획", "alt": "30분 목표 러닝의 준비 운동, 편안한 달리기, 마무리 운동과 각 구간의 목표 페이스 및 심박을 보여주는 화면"},
+    {"id": "03-live", "title": ["달리는 동안도", "함께하는 코칭"], "subtitle": "페이스와 심박, 달리는 흐름을 확인해요", "alt": "토끼 캐릭터와 함께 달리며 거리 1.23km, 시간 7분 45초, 페이스 6분 15초, 심박 148bpm을 확인하는 화면"},
+    {"id": "04-record", "title": ["달린 기록을", "한눈에"], "subtitle": "거리 · 시간 · 페이스 · 심박까지", "alt": "4.8km를 30분 동안 달린 기록과 평균 페이스 6분 15초, 평균 심박 148bpm, 페이스 및 심박 그래프를 보여주는 화면"},
+    {"id": "05-analysis", "title": ["오늘의 러닝을", "더 잘 이해해요"], "subtitle": "목표와 실제 기록을 비교하는 러닝 분석", "alt": "계획대로 달린 러닝의 컨디션과 준비 러닝, 편안한 러닝, 마무리 러닝별 목표 대비 실제 페이스를 비교하는 화면"},
+    {"id": "06-ranking", "title": ["꾸준히 달리는", "즐거움"], "subtitle": "같은 티어의 러너들과 함께하는 한 주", "alt": "같은 티어 러너들의 주간 누적 거리 랭킹과 이번 주 12.4km를 달린 나의 순위를 보여주는 화면"}
+  ],
+  "watch": [
+    {"id": "01-character", "page": "Character", "alt": "Wear OS에서 달리는 토끼 캐릭터와 일시정지 버튼을 보여주는 러닝 화면"},
+    {"id": "02-heart-rate", "page": "HeartRate", "alt": "Wear OS에서 러닝 중 심박수 148bpm을 확인하는 화면"},
+    {"id": "03-distance", "page": "Distance", "alt": "Wear OS에서 러닝 중 달린 거리 1.23km를 확인하는 화면"},
+    {"id": "04-pace", "page": "Pace", "alt": "Wear OS에서 러닝 중 현재 페이스 6분 15초를 확인하는 화면"}
+  ]
+}

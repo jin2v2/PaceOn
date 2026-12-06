@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paceon.app/contracts/phone_event.schema.json",
+  "title": "PhoneEvent",
+  "description": "폰 앱이 기록한 구간 전환·사용자 행동 (저장 설계 v0.2 §2.2 phone_events). t_ms 는 워치와 같은 시간 기준.",
+  "type": "object",
+  "required": ["run_id", "t_ms", "type"],
+  "additionalProperties": false,
+  "properties": {
+    "run_id": { "type": "string" },
+    "t_ms": { "type": "integer" },
+    "type": {
+      "type": "string",
+      "enum": ["segment_start", "segment_end", "user_skip_segment", "user_end_early", "app_background", "app_foreground"]
+    },
+    "segment_idx": { "type": ["integer", "null"], "minimum": 0 },
+    "payload": { "type": ["object", "null"] }
+  }
+}

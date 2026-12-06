@@ -1,0 +1,13 @@
+**
+!data/
+!data/pyproject.toml
+!data/pipeline-common/
+!data/pipeline-common/**
+!data/kafka/
+!data/kafka/**
+!data/hadoop/
+!data/hadoop/**
+!data/spark/
+!data/spark/**
+**/__pycache__/
+**/*.pyc

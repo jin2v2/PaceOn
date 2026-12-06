@@ -1,0 +1,49 @@
+{
+  "sample": "09-retest-due",
+  "model": "gpt-5-mini",
+  "prompt_version": "v0.1",
+  "attempts": [
+    {
+      "n": 1,
+      "violations": [],
+      "output": {
+        "headline": "계획대로 끝낸 30분 템포 러닝이에요",
+        "sections": {
+          "today": "오늘 러닝은 계획대로 진행된 30분 러닝으로, 총 5.2km를 달렸어요. 같은 속도에서의 부담은 평소 수준으로 기록되었고 평균 심박은 162로 나왔어요. 주관적 느낌은 RPE 5로 크게 불편함 없이 진행했어요. 전반 대비 후반의 심박 상승률은 0.1%로 크지 않았어요.",
+          "character": "준비-템포-마무리로 이어지는 구조가 분명했고, 각 구간의 기록된 페이스는 준비 러닝에서 6:43/km, 템포 러닝에서 5:05/km, 마무리 러닝에서 6:43/km로 나타났어요. 템포 구간에서는 여러 분에 걸쳐 5:05/km를 유지하는 흐름이 이어졌고, 이때 심박은 165에서 176 사이로 상승해 중반 이후에 안정화된 모습이에요. 전반과 후반 페이스 차이는 first_half_pace 6:01/km와 second_half_pace 5:44/km로 후반이 빨랐고 half_diff_sec -17이 그 변화를 보여줘요. 전체적으로 구간 전환이 매끄러웠고 심박의 큰 드리프트 없이 진행되었어요.",
+          "vs_usual": "최근 5회의 중앙값과 비교하면 평소 페이스는 6:10/km였고 오늘은 pace_diff_sec -23로 평소보다 빠른 페이스를 유지했어요. 평소 거리는 4.5km였는데 오늘은 distance_diff_km 0.7만큼 더 달려 총 5.2km가 되었어요. 평균 심박은 평소 148보다 hr_diff_bpm 14 높아서 오늘은 심박이 다소 높은 편으로 기록되었어요.",
+          "trend": "이번 주 주행 거리는 week_km 5.2km이고 주간 세션 수는 week_sessions 1회예요. 현재 주간 기록은 한 세션으로 구성되어 있어요."
+        }
+      }
+    }
+  ],
+  "attempt": 1,
+  "usage": {
+    "prompt_tokens": 3888,
+    "completion_tokens": 3936,
+    "total_tokens": 7824,
+    "prompt_tokens_details": {
+      "cached_tokens": 1792,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 3456,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "output": {
+    "headline": "계획대로 끝낸 30분 템포 러닝이에요",
+    "sections": {
+      "today": "오늘 러닝은 계획대로 진행된 30분 러닝으로, 총 5.2km를 달렸어요. 같은 속도에서의 부담은 평소 수준으로 기록되었고 평균 심박은 162로 나왔어요. 주관적 느낌은 RPE 5로 크게 불편함 없이 진행했어요. 전반 대비 후반의 심박 상승률은 0.1%로 크지 않았어요.",
+      "character": "준비-템포-마무리로 이어지는 구조가 분명했고, 각 구간의 기록된 페이스는 준비 러닝에서 6:43/km, 템포 러닝에서 5:05/km, 마무리 러닝에서 6:43/km로 나타났어요. 템포 구간에서는 여러 분에 걸쳐 5:05/km를 유지하는 흐름이 이어졌고, 이때 심박은 165에서 176 사이로 상승해 중반 이후에 안정화된 모습이에요. 전반과 후반 페이스 차이는 first_half_pace 6:01/km와 second_half_pace 5:44/km로 후반이 빨랐고 half_diff_sec -17이 그 변화를 보여줘요. 전체적으로 구간 전환이 매끄러웠고 심박의 큰 드리프트 없이 진행되었어요.",
+      "vs_usual": "최근 5회의 중앙값과 비교하면 평소 페이스는 6:10/km였고 오늘은 pace_diff_sec -23로 평소보다 빠른 페이스를 유지했어요. 평소 거리는 4.5km였는데 오늘은 distance_diff_km 0.7만큼 더 달려 총 5.2km가 되었어요. 평균 심박은 평소 148보다 hr_diff_bpm 14 높아서 오늘은 심박이 다소 높은 편으로 기록되었어요.",
+      "trend": "이번 주 주행 거리는 week_km 5.2km이고 주간 세션 수는 week_sessions 1회예요. 현재 주간 기록은 한 세션으로 구성되어 있어요."
+    }
+  },
+  "violations": [],
+  "elapsed_s": 44.2,
+  "chars": 785,
+  "passed": true
+}

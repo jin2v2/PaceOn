@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<configuration>
+  <property><name>dfs.namenode.name.dir</name><value>file:///data/name</value></property>
+  <property><name>dfs.datanode.data.dir</name><value>file:///data/blocks</value></property>
+  <property><name>dfs.replication</name><value>1</value></property>
+  <property><name>dfs.namenode.http-address</name><value>0.0.0.0:9870</value></property>
+
+  <!-- WebHDFS 쓰기는 NameNode가 DataNode 주소로 302를 준 뒤 그 주소로 본문을 보낸다.
+       이 이름은 paceon-data-net 안에서만 해석되므로, HDFS를 쓰는 컴포넌트
+       (sink, worker, Spark)는 모두 서버2의 같은 네트워크 안에 있어야 한다. -->
+  <property><name>dfs.datanode.hostname</name><value>datanode</value></property>
+  <property><name>dfs.client.use.datanode.hostname</name><value>true</value></property>
+  <property><name>dfs.webhdfs.enabled</name><value>true</value></property>
+
+  <!-- 플랫폼을 한 벌만 쓰는 구성에서 운영·개발을 실제로 갈라주는 유일한 강제 수단이다.
+       끄면 개발 컨테이너가 /paceon/prod 를 그대로 읽고 쓴다. -->
+  <property><name>dfs.permissions.enabled</name><value>true</value></property>
+
+  <property><name>dfs.namenode.safemode.min.datanodes</name><value>1</value></property>
+  <property><name>dfs.namenode.safemode.extension</name><value>1000</value></property>
+</configuration>

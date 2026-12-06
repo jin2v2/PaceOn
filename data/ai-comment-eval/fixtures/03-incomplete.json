@@ -1,0 +1,510 @@
+{
+  "run_session": {
+    "run_uuid": "d09f7dc1-47be-5819-b46b-1fd50122a946",
+    "user_id": 9001,
+    "run_type": "DAILY",
+    "started_at": "2026-10-05T07:00:00Z",
+    "ended_at": "2026-10-05T07:35:00Z",
+    "status": "COMPLETED"
+  },
+  "run_result": {
+    "distance_m": 1912,
+    "elapsed_s": 719,
+    "duration_s": 719,
+    "avg_pace_sec_per_km": 376,
+    "avg_hr_bpm": 164,
+    "report_json": {
+      "run_id": "s03",
+      "algo_version": "2026.09.21-1",
+      "verdict": {
+        "label": "미완료",
+        "score": 24.5,
+        "reason_keys": [
+          "main_set_incomplete"
+        ],
+        "tags": [
+          "cut_short",
+          "too_slow"
+        ]
+      },
+      "summary": {
+        "distance_m": 1912,
+        "duration_s": 719,
+        "elapsed_s": 719,
+        "avg_pace_sec_km": 376,
+        "avg_hr": 164
+      },
+      "segments": [
+        {
+          "idx": 0,
+          "label": "WU",
+          "zone": "Z1",
+          "planned_min": 8.0,
+          "actual_min": 8.0,
+          "planned_pace": 403,
+          "tol": [
+            -0.03,
+            0.15
+          ],
+          "actual_pace": 403,
+          "pace_dev": 0.0002,
+          "completion": 1.0,
+          "passed": true,
+          "avg_hr": 157
+        },
+        {
+          "idx": 1,
+          "label": "T",
+          "zone": "Z4",
+          "planned_min": 15.0,
+          "actual_min": 3.98,
+          "planned_pace": 305,
+          "tol": [
+            -0.04,
+            0.04
+          ],
+          "actual_pace": 332,
+          "pace_dev": 0.0872,
+          "completion": 0.266,
+          "passed": false,
+          "avg_hr": 177
+        },
+        {
+          "idx": 2,
+          "label": "CD",
+          "zone": "Z1",
+          "planned_min": 7.0,
+          "actual_min": 0.0,
+          "planned_pace": 403,
+          "tol": [
+            -0.03,
+            0.15
+          ],
+          "actual_pace": null,
+          "pace_dev": null,
+          "completion": 0.0,
+          "passed": false,
+          "avg_hr": null
+        }
+      ],
+      "splits": [
+        {
+          "min": 1,
+          "pace": 403,
+          "hr": 131,
+          "segment_idx": 0
+        },
+        {
+          "min": 2,
+          "pace": 403,
+          "hr": 157,
+          "segment_idx": 0
+        },
+        {
+          "min": 3,
+          "pace": 403,
+          "hr": 161,
+          "segment_idx": 0
+        },
+        {
+          "min": 4,
+          "pace": 403,
+          "hr": 161,
+          "segment_idx": 0
+        },
+        {
+          "min": 5,
+          "pace": 403,
+          "hr": 161,
+          "segment_idx": 0
+        },
+        {
+          "min": 6,
+          "pace": 403,
+          "hr": 161,
+          "segment_idx": 0
+        },
+        {
+          "min": 7,
+          "pace": 403,
+          "hr": 161,
+          "segment_idx": 0
+        },
+        {
+          "min": 8,
+          "pace": 402,
+          "hr": 161,
+          "segment_idx": 0
+        },
+        {
+          "min": 9,
+          "pace": 331,
+          "hr": 172,
+          "segment_idx": 1
+        },
+        {
+          "min": 10,
+          "pace": 331,
+          "hr": 178,
+          "segment_idx": 1
+        },
+        {
+          "min": 11,
+          "pace": 332,
+          "hr": 179,
+          "segment_idx": 1
+        }
+      ],
+      "pauses": [],
+      "km_splits": [
+        {
+          "index": 1,
+          "pace_sec_km": 403.0,
+          "start_active_s": 0.0,
+          "end_active_s": 403.0
+        }
+      ],
+      "best_km_split": {
+        "split_index": 1,
+        "distance_m": 1000,
+        "duration_s": 403.0,
+        "pace_sec_km": 403.0,
+        "start_active_s": 0.0,
+        "end_active_s": 403.0,
+        "ended_at": "2026-09-10T00:33:31Z"
+      },
+      "condition": {
+        "label": "높음",
+        "hr_cost_ratio": 1.073,
+        "decoupling_pct": 0.3,
+        "excluded_from_vdot": true,
+        "reason_key": "hr_well_above_usual"
+      },
+      "level": {
+        "vdot_before": 40.1,
+        "vdot_after": 40.1,
+        "band": [
+          38.6,
+          41.6
+        ],
+        "changed": false,
+        "method": null,
+        "race_equiv_before": {
+          "5k": 1443,
+          "10k": 2994
+        },
+        "race_equiv_after": {
+          "5k": 1443,
+          "10k": 2994
+        }
+      },
+      "next": {
+        "max_session_km": 2.11,
+        "week_km": 1.92,
+        "week_sessions": 1,
+        "next_test_due": "2026-10-05",
+        "days_to_test": 25
+      },
+      "data_notes": [
+        "alignment_planned",
+        "session_truncated",
+        "no_update:condition_high"
+      ],
+      "rpe": {
+        "value": 9,
+        "asked": false
+      }
+    }
+  },
+  "runner_state": {
+    "state_json": {
+      "algo_version": "2026.09.21-1",
+      "as_of": "2026-09-10",
+      "vdot": 40.1,
+      "vdot_band": [
+        38.6,
+        41.6
+      ],
+      "vdot_calib": 40.1,
+      "tier": "intermediate",
+      "confidence": "high",
+      "flags": [
+        "compliance:cut_short",
+        "compliance:too_slow",
+        "condition:높음",
+        "no_update:condition_high"
+      ],
+      "hrmax": 188,
+      "hrmax_source": "observed",
+      "zones": [
+        {
+          "zone": "Z1",
+          "label": "회복",
+          "daniels": "E 하단",
+          "pace_sec_km": [
+            419,
+            383
+          ],
+          "hr_bpm": [
+            122,
+            135
+          ]
+        },
+        {
+          "zone": "Z2",
+          "label": "편함",
+          "daniels": "E 상단",
+          "pace_sec_km": [
+            383,
+            350
+          ],
+          "hr_bpm": [
+            135,
+            149
+          ]
+        },
+        {
+          "zone": "Z3",
+          "label": "보통",
+          "daniels": "M",
+          "pace_sec_km": [
+            347,
+            317
+          ],
+          "hr_bpm": [
+            150,
+            167
+          ]
+        },
+        {
+          "zone": "Z4",
+          "label": "힘듦",
+          "daniels": "T",
+          "pace_sec_km": [
+            320,
+            305
+          ],
+          "hr_bpm": [
+            165,
+            173
+          ]
+        },
+        {
+          "zone": "Z5",
+          "label": "매우 힘듦",
+          "daniels": "I",
+          "pace_sec_km": [
+            287,
+            275
+          ],
+          "hr_bpm": [
+            182,
+            188
+          ]
+        }
+      ],
+      "race_equiv": {
+        "1k": 252,
+        "3k": 840,
+        "5k": 1443,
+        "10k": 2994,
+        "half": 6640,
+        "full": 13749
+      },
+      "cooper_vo2max": null,
+      "cs_pace_sec_km": null,
+      "longest_30d_km": 1.92,
+      "max_session_km": 2.11,
+      "weekly_km_prev": 0.0,
+      "weekly_km_cur": 1.92,
+      "comfortable_km": 2.9,
+      "load": {
+        "trimp_edwards_7d": 50.0,
+        "srpe_7d": 107.8,
+        "atl": 14.36,
+        "ctl": 2.54,
+        "weekly_change_pct": null
+      },
+      "last_test_at": "2026-09-07",
+      "next_test_due_at": "2026-10-05",
+      "days_to_test": 25
+    }
+  },
+  "recent_runs": [
+    {
+      "avg_pace_sec_per_km": 370,
+      "distance_m": 4500,
+      "avg_hr_bpm": 148
+    },
+    {
+      "avg_pace_sec_per_km": 376,
+      "distance_m": 4620,
+      "avg_hr_bpm": 150
+    },
+    {
+      "avg_pace_sec_per_km": 366,
+      "distance_m": 4420,
+      "avg_hr_bpm": 146
+    },
+    {
+      "avg_pace_sec_per_km": 381,
+      "distance_m": 4720,
+      "avg_hr_bpm": 151
+    },
+    {
+      "avg_pace_sec_per_km": 363,
+      "distance_m": 4360,
+      "avg_hr_bpm": 145
+    }
+  ],
+  "run_count": 15,
+  "days_since_last_run": 1,
+  "expected": {
+    "meta": {
+      "run_type": "목표 러닝",
+      "has_prescription": true,
+      "run_date": "2026-10-05",
+      "run_count": 15,
+      "days_since_last_run": 1
+    },
+    "today": {
+      "distance_km": 1.9,
+      "duration": "12분",
+      "elapsed": "12분",
+      "avg_pace": "6:16/km",
+      "avg_hr": 164,
+      "verdict": "미완료",
+      "verdict_reasons": [
+        "main_set_incomplete"
+      ],
+      "condition": "높음",
+      "hr_drift_pct": 0.3,
+      "rpe": 9
+    },
+    "plan_vs_actual": [
+      {
+        "label": "준비 러닝",
+        "planned_min": 8.0,
+        "actual_min": 8.0,
+        "planned_pace": "6:43/km",
+        "actual_pace": "6:43/km",
+        "in_range": true,
+        "completion_pct": 100
+      },
+      {
+        "label": "템포 러닝",
+        "planned_min": 15.0,
+        "actual_min": 3.98,
+        "planned_pace": "5:05/km",
+        "actual_pace": "5:32/km",
+        "in_range": false,
+        "completion_pct": 27
+      },
+      {
+        "label": "마무리 러닝",
+        "planned_min": 7.0,
+        "actual_min": 0.0,
+        "planned_pace": "6:43/km",
+        "in_range": false,
+        "completion_pct": 0
+      }
+    ],
+    "splits": [
+      {
+        "min": 1,
+        "pace": "6:43/km",
+        "hr": 131,
+        "segment": "준비 러닝"
+      },
+      {
+        "min": 2,
+        "pace": "6:43/km",
+        "hr": 157,
+        "segment": "준비 러닝"
+      },
+      {
+        "min": 3,
+        "pace": "6:43/km",
+        "hr": 161,
+        "segment": "준비 러닝"
+      },
+      {
+        "min": 4,
+        "pace": "6:43/km",
+        "hr": 161,
+        "segment": "준비 러닝"
+      },
+      {
+        "min": 5,
+        "pace": "6:43/km",
+        "hr": 161,
+        "segment": "준비 러닝"
+      },
+      {
+        "min": 6,
+        "pace": "6:43/km",
+        "hr": 161,
+        "segment": "준비 러닝"
+      },
+      {
+        "min": 7,
+        "pace": "6:43/km",
+        "hr": 161,
+        "segment": "준비 러닝"
+      },
+      {
+        "min": 8,
+        "pace": "6:42/km",
+        "hr": 161,
+        "segment": "준비 러닝"
+      },
+      {
+        "min": 9,
+        "pace": "5:31/km",
+        "hr": 172,
+        "segment": "템포 러닝"
+      },
+      {
+        "min": 10,
+        "pace": "5:31/km",
+        "hr": 178,
+        "segment": "템포 러닝"
+      },
+      {
+        "min": 11,
+        "pace": "5:32/km",
+        "hr": 179,
+        "segment": "템포 러닝"
+      }
+    ],
+    "pace_summary": {
+      "first_half_pace": "6:43/km",
+      "second_half_pace": "6:07/km",
+      "half_diff_sec": -36,
+      "first_split_pace": "6:43/km",
+      "fastest_split_pace": "5:31/km",
+      "slowest_split_pace": "6:43/km"
+    },
+    "vs_usual": {
+      "sample_count": 5,
+      "usual_pace": "6:10/km",
+      "pace_diff_sec": 6,
+      "usual_distance_km": 4.5,
+      "distance_diff_km": -2.6,
+      "usual_hr": 148,
+      "hr_diff_bpm": 16
+    },
+    "trend": {
+      "week_km": 1.9,
+      "week_sessions": 1
+    },
+    "next_session": {
+      "zone_label": "편함",
+      "minutes": 20
+    },
+    "caution": {
+      "distance_unreliable": false,
+      "plan_alignment_estimated": true
+    }
+  }
+}

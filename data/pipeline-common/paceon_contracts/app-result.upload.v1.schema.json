@@ -1,0 +1,68 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sessionId",
+    "sequence",
+    "measuredAtEpochMs",
+    "distanceMeters",
+    "averageHeartRateBpm",
+    "averageSpeedMetersPerSecond",
+    "averagePaceMillisPerKilometer",
+    "activeDurationSeconds",
+    "isFinal"
+  ],
+  "properties": {
+    "sessionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9223372036854775807
+    },
+    "measuredAtEpochMs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 253402300799999
+    },
+    "distanceMeters": {
+      "type": "number",
+      "minimum": 0
+    },
+    "averageHeartRateBpm": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "averageSpeedMetersPerSecond": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "averagePaceMillisPerKilometer": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "activeDurationSeconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9223372036854775807
+    },
+    "isFinal": {
+      "const": true,
+      "type": "boolean"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Native Room toRunResult final upload v1; proposed backend boundary"
+}

@@ -1,0 +1,22 @@
+spring:
+  flyway:
+    enabled: false
+  datasource:
+    url: jdbc:h2:mem:paceon-test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+paceon:
+  running:
+    idempotency-key-prefix: paceon:test:run-events:idempotency
+    recovery:
+      enabled: false
+    raw-relay:
+      enabled: false
+  auth:
+    jwt:
+      secret-base64: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+    refresh:
+      key-prefix: paceon:test:auth

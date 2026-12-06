@@ -1,0 +1,10 @@
+*.egg-info/
+.venv/
+build/
+dist/
+pipeline-tests/output/
+
+# Local environment and secret files
+.env
+.env.*
+!.env.example

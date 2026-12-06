@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paceon.app/contracts/run.report.ready.schema.json",
+  "title": "run.report.ready",
+  "description": "Kafka run.report.ready (키 run_id). 사후 처리 워커가 run_reports 저장 후 발행. 소비: 알림 서비스, 데이터팀. 생성: running_model.pipeline.report_ready_payload.",
+  "type": "object",
+  "required": ["run_id", "user_id", "algo_version", "label"],
+  "additionalProperties": false,
+  "properties": {
+    "run_id": { "type": "string" },
+    "user_id": { "type": "string" },
+    "algo_version": { "type": "string" },
+    "label": { "type": ["string", "null"], "enum": ["계획대로", "대체로", "벗어남", "미완료", null],
+               "description": "run_compliance.label. 처방 없는 러닝(테스트 등)은 null" }
+  }
+}

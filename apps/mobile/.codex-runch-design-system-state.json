@@ -1,0 +1,72 @@
+{
+  "runId": "runch-spec-20260831",
+  "phase": "complete",
+  "step": "P4.e",
+  "fileKey": "PPDPcXCvDfaSkR6IeRIftU",
+  "pageId": "126:23",
+  "entities": {
+    "collections": {
+      "primitives": "VariableCollectionId:133:2",
+      "semanticColor": "VariableCollectionId:133:3",
+      "dimensions": "VariableCollectionId:133:4"
+    },
+    "variables": {
+      "total": 74,
+      "aliasCount": 26,
+      "brokenAliasCount": 0
+    },
+    "styles": {
+      "textStyleCount": 9,
+      "targetFont": "Pretendard",
+      "previewFallbackFont": "Noto Sans"
+    },
+    "frames": {
+      "root": "134:4",
+      "platform": "135:2",
+      "layout": "135:10",
+      "color": "135:18",
+      "typography": "136:2",
+      "spacing": "136:10",
+      "radius": "136:18",
+      "border": "136:26",
+      "icon": "136:34",
+      "button": "136:42",
+      "input": "136:50",
+      "card": "136:58",
+      "navigation": "136:66",
+      "componentState": "136:74",
+      "acceptanceCriteria": "146:8",
+      "platformPreview360x800": "137:3",
+      "layoutPreview360x800": "138:3"
+    },
+    "components": {
+      "buttonLarge": "141:48",
+      "buttonMedium": "141:94",
+      "buttonSmall": "141:140",
+      "input": "142:28",
+      "card": "143:3",
+      "navigationItem": "144:16"
+    }
+  },
+  "pendingValidations": [],
+  "completedSteps": [
+    "P0.a", "P0.b", "P0.c", "P0.d", "P0.e", "P0.f",
+    "P1.a", "P1.b", "P1.c", "P1.d",
+    "P2.a", "P2.b", "P2.c",
+    "P3.a", "P3.b", "P3.c", "P3.d", "P3.e", "P3.f", "P3.g",
+    "P4.a", "P4.b", "P4.c", "P4.d", "P4.e"
+  ],
+  "validation": {
+    "status": "PASS",
+    "sectionCount": 13,
+    "componentSetCount": 5,
+    "standaloneComponentCount": 1,
+    "unnamedComponentCount": 0,
+    "textIssueCount": 0,
+    "codeConnect": "N/A - no Android source code was present in the workspace"
+  },
+  "openIssues": [
+    "Primary brand palette is intentionally placeholder-only until approved.",
+    "Replace Noto Sans preview fallback with Pretendard when Figma automation runtime exposes the installed family."
+  ]
+}

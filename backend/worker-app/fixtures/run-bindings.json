@@ -1,0 +1,18 @@
+[
+  {
+    "event": {
+      "run_id": "fixture-run-201",
+      "user_id": "fixture-user-7",
+      "ended_at": 1789255860000,
+      "reason": "phone_ended"
+    },
+    "reference": {
+      "run_id": "fixture-run-201",
+      "user_id": "fixture-user-7",
+      "session_uuid": "00000000-0000-0000-0000-0000000000c9",
+      "run_session_id": 201,
+      "summary_user_id": 7,
+      "input_revision": 2
+    }
+  }
+]

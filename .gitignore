@@ -1,0 +1,37 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+/build
+/captures
+.externalNativeBuild
+.cxx
+app/build
+
+# MeloTTS 평가 기록 (중단, models/voice-melotts-eval/)
+# .cache/raw/ 는 벤더 원본 WAV라 백업 가치가 있다. models/voice-melotts-eval/SETUP.md 참고.
+models/voice-melotts-eval/.cache/
+models/voice-melotts-eval/voice-package/
+models/voice-melotts-eval/.venv*/
+models/voice-melotts-eval/venv/
+models/voice-melotts-eval/refs/*.wav
+models/voice-melotts-eval/vendor/
+# 옛 위치에 남은 잠긴 가상환경 (삭제 예정)
+voice/.venv*/
+
+# models/voice-build/ 은 자체 .gitignore로 관리한다. 여기에 항목을 추가하지 말 것.
+
+__pycache__/
+*.pyc
+
+# 실기기 점검 산출물 (스크린샷, UI 덤프, 테스트 로그, 추출한 DB)
+tmp/
+
+# 에이전트 도구 설정
+.agents/
+
+# Gradle 데몬 JVM 기준 (updateDaemonJvm 이 생성, 파일 첫 줄에 명시됨)
+apps/mobile/android/gradle/gradle-daemon-jvm.properties
+
+# Claude Code 설치 스크립트 (도구가 내려받은 것, 저장소 어디서도 참조하지 않음)
+/install.cmd

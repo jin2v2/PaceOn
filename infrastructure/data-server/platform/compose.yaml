@@ -1,0 +1,141 @@
+# 서버2 공용 데이터 플랫폼. 운영·개발 애플리케이션이 이 한 벌을 공유한다.
+#
+#   docker compose --env-file /etc/paceon/data-server/platform.env up -d
+#
+# 영구 데이터는 named volume이 아니라 PACEON_DATA_ROOT 아래 bind mount다.
+# `docker compose down -v`로 지워지지 않게 하려는 의도이므로 volume으로 되돌리지 않는다.
+name: paceon-data-platform
+
+services:
+  kafka:
+    image: apache/kafka:3.9.1
+    hostname: kafka
+    # 이미지 기본 실행 UID는 1000:1000(appuser). 데이터 디렉터리 소유자도 같아야 한다.
+    environment:
+      CLUSTER_ID: "${KAFKA_CLUSTER_ID:?KAFKA_CLUSTER_ID is required}"
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: "INTERNAL://:9092,EXTERNAL://:19092,CONTROLLER://:9093"
+      # 서버1은 EXTERNAL로 붙는다. 이 주소는 클라이언트가 재접속할 때 쓰므로
+      # localhost를 넣으면 포트를 열어도 서버1에서 접속되지 않는다.
+      KAFKA_ADVERTISED_LISTENERS: "INTERNAL://kafka:9092,EXTERNAL://${KAFKA_ADVERTISED_HOST:?KAFKA_ADVERTISED_HOST is required}:${KAFKA_EXTERNAL_PORT:-19092}"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT"
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      # 오타 난 토픽이 조용히 생기지 않게 한다. prod/dev 격리의 부수 방어선이기도 하다.
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      # run.raw v2 소비자 상한이 5,000,000 B이므로 브로커도 그 위여야 한다.
+      # (paceon_kafka/raw.py MAX_EVENT_BYTES) 기본값 약 1MB로는 큰 배치가 거부된다.
+      KAFKA_MESSAGE_MAX_BYTES: "${KAFKA_MESSAGE_MAX_BYTES:-6291456}"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    ports:
+      - "${KAFKA_BIND_IP:?KAFKA_BIND_IP is required}:${KAFKA_EXTERNAL_PORT:-19092}:19092"
+    volumes:
+      - "${PACEON_DATA_ROOT:?PACEON_DATA_ROOT is required}/kafka/data:/var/lib/kafka/data"
+    networks:
+      - paceon-data-net
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+    restart: unless-stopped
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # 최초 1회만 수동 실행한다.
+  #   docker compose --profile format run --rm namenode-format
+  # 상시 서비스에서 자동 포맷하지 않는 이유: 볼륨이 유실된 상태에서 기동하면
+  # 기존 데이터가 사라진 사실이 에러가 아니라 정상 기동으로 보이기 때문이다.
+  namenode-format:
+    profiles: ["format"]
+    image: apache/hadoop:3.4.1
+    environment:
+      HADOOP_CONF_DIR: /etc/paceon-hadoop
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - >-
+        if [ -f /data/name/current/VERSION ]; then
+          echo 'NameNode is already formatted; refusing to reformat' >&2; exit 1;
+        fi;
+        hdfs namenode -format -nonInteractive "${HDFS_CLUSTER_NAME:-paceon}"
+    volumes:
+      - ./hadoop:/etc/paceon-hadoop:ro
+      - "${PACEON_DATA_ROOT:?PACEON_DATA_ROOT is required}/hdfs/namenode:/data/name"
+    networks:
+      - paceon-data-net
+
+  namenode:
+    image: apache/hadoop:3.4.1
+    hostname: namenode
+    # 이미지 기본 실행 UID는 1000:100(hadoop:users).
+    environment:
+      HADOOP_CONF_DIR: /etc/paceon-hadoop
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - >-
+        if [ ! -f /data/name/current/VERSION ]; then
+          echo 'NameNode is not formatted; run the format profile once' >&2; exit 1;
+        fi;
+        exec hdfs namenode
+    ports:
+      - "${HDFS_NAMENODE_BIND_IP:-127.0.0.1}:9870:9870"
+    volumes:
+      - ./hadoop:/etc/paceon-hadoop:ro
+      - "${PACEON_DATA_ROOT:?PACEON_DATA_ROOT is required}/hdfs/namenode:/data/name"
+    networks:
+      - paceon-data-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS 'http://localhost:9870/webhdfs/v1/?op=GETFILESTATUS' >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  datanode:
+    image: apache/hadoop:3.4.1
+    hostname: datanode
+    environment:
+      HADOOP_CONF_DIR: /etc/paceon-hadoop
+    entrypoint: ["/bin/bash", "-c"]
+    command: ["exec hdfs datanode"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - ./hadoop:/etc/paceon-hadoop:ro
+      - "${PACEON_DATA_ROOT:?PACEON_DATA_ROOT is required}/hdfs/datanode:/data/blocks"
+    networks:
+      - paceon-data-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9864/ >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  paceon-data-net:
+    name: paceon-data-net
+    external: true

@@ -1,0 +1,141 @@
+{
+  "request_id": "00000000-0000-4000-8000-000000000007",
+  "user_id": 7,
+  "requested_zone": "Z2",
+  "available_min": 30,
+  "profile": {
+    "birth_year": 1995,
+    "height_cm": 175,
+    "weight_kg": 70,
+    "heart_rate_consent": true
+  },
+  "runner_state": {
+    "algo_version": "2026.09.21-2",
+    "as_of": "2026-09-07",
+    "vdot": 40.1,
+    "vdot_band": [
+      38.6,
+      41.6
+    ],
+    "vdot_calib": 40.1,
+    "tier": "intermediate",
+    "confidence": "high",
+    "flags": [],
+    "hrmax": 188,
+    "hrmax_source": "observed",
+    "zones": [
+      {
+        "zone": "Z1",
+        "label": "회복",
+        "daniels": "E 하단",
+        "pace_sec_km": [
+          419,
+          384
+        ],
+        "hr_bpm": [
+          122,
+          135
+        ],
+        "pace_sec_per_km": [
+          419,
+          384
+        ]
+      },
+      {
+        "zone": "Z2",
+        "label": "편함",
+        "daniels": "E 상단",
+        "pace_sec_km": [
+          384,
+          350
+        ],
+        "hr_bpm": [
+          135,
+          149
+        ],
+        "pace_sec_per_km": [
+          384,
+          350
+        ]
+      },
+      {
+        "zone": "Z3",
+        "label": "보통",
+        "daniels": "M",
+        "pace_sec_km": [
+          347,
+          317
+        ],
+        "hr_bpm": [
+          150,
+          167
+        ],
+        "pace_sec_per_km": [
+          347,
+          317
+        ]
+      },
+      {
+        "zone": "Z4",
+        "label": "힘듦",
+        "daniels": "T",
+        "pace_sec_km": [
+          320,
+          305
+        ],
+        "hr_bpm": [
+          165,
+          173
+        ],
+        "pace_sec_per_km": [
+          320,
+          305
+        ]
+      },
+      {
+        "zone": "Z5",
+        "label": "매우 힘듦",
+        "daniels": "I",
+        "pace_sec_km": [
+          287,
+          275
+        ],
+        "hr_bpm": [
+          182,
+          188
+        ],
+        "pace_sec_per_km": [
+          287,
+          275
+        ]
+      }
+    ],
+    "race_equiv": {
+      "1k": 253,
+      "3k": 840,
+      "5k": 1444,
+      "10k": 2996,
+      "half": 6644,
+      "full": 13757
+    },
+    "cooper_vo2max": 46.8,
+    "cs_pace_sec_km": 295,
+    "longest_30d_km": 4.52,
+    "max_session_km": 4.97,
+    "weekly_km_prev": 6.2,
+    "weekly_km_cur": 4.52,
+    "comfortable_km": 2.9,
+    "load": {
+      "trimp_edwards_7d": 220.6,
+      "srpe_7d": 492.0,
+      "atl": 52.13,
+      "ctl": 11.08,
+      "weekly_change_pct": -2.4
+    },
+    "last_test_at": "2026-09-07",
+    "next_test_due_at": "2026-10-05",
+    "days_to_test": 28,
+    "user_id": "7",
+    "initialization_status": "READY"
+  }
+}

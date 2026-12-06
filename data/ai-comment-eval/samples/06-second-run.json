@@ -1,0 +1,244 @@
+{
+  "meta": {
+    "run_type": "목표 러닝",
+    "has_prescription": true,
+    "run_date": "2026-10-05",
+    "run_count": 2,
+    "days_since_last_run": 2
+  },
+  "today": {
+    "distance_km": 5.4,
+    "duration": "30분",
+    "elapsed": "30분",
+    "avg_pace": "5:36/km",
+    "avg_hr": 165,
+    "verdict": "계획대로",
+    "verdict_reasons": [
+      "too_fast"
+    ],
+    "condition": "평소 수준",
+    "hr_drift_pct": 0.0,
+    "rpe": 6
+  },
+  "plan_vs_actual": [
+    {
+      "label": "준비 러닝",
+      "planned_min": 8.0,
+      "actual_min": 8.0,
+      "planned_pace": "6:43/km",
+      "actual_pace": "6:43/km",
+      "in_range": true,
+      "completion_pct": 100
+    },
+    {
+      "label": "템포 러닝",
+      "planned_min": 15.0,
+      "actual_min": 15.0,
+      "planned_pace": "5:05/km",
+      "actual_pace": "4:48/km",
+      "in_range": false,
+      "completion_pct": 100
+    },
+    {
+      "label": "마무리 러닝",
+      "planned_min": 7.0,
+      "actual_min": 6.98,
+      "planned_pace": "6:43/km",
+      "actual_pace": "6:43/km",
+      "in_range": true,
+      "completion_pct": 100
+    }
+  ],
+  "splits": [
+    {
+      "min": 1,
+      "pace": "6:43/km",
+      "hr": 124,
+      "segment": "준비 러닝"
+    },
+    {
+      "min": 2,
+      "pace": "6:43/km",
+      "hr": 146,
+      "segment": "준비 러닝"
+    },
+    {
+      "min": 3,
+      "pace": "6:43/km",
+      "hr": 149,
+      "segment": "준비 러닝"
+    },
+    {
+      "min": 4,
+      "pace": "6:43/km",
+      "hr": 149,
+      "segment": "준비 러닝"
+    },
+    {
+      "min": 5,
+      "pace": "6:43/km",
+      "hr": 149,
+      "segment": "준비 러닝"
+    },
+    {
+      "min": 6,
+      "pace": "6:43/km",
+      "hr": 149,
+      "segment": "준비 러닝"
+    },
+    {
+      "min": 7,
+      "pace": "6:43/km",
+      "hr": 149,
+      "segment": "준비 러닝"
+    },
+    {
+      "min": 8,
+      "pace": "6:41/km",
+      "hr": 149,
+      "segment": "준비 러닝"
+    },
+    {
+      "min": 9,
+      "pace": "4:48/km",
+      "hr": 168,
+      "segment": "템포 러닝"
+    },
+    {
+      "min": 10,
+      "pace": "4:48/km",
+      "hr": 181,
+      "segment": "템포 러닝"
+    },
+    {
+      "min": 11,
+      "pace": "4:48/km",
+      "hr": 182,
+      "segment": "템포 러닝"
+    },
+    {
+      "min": 12,
+      "pace": "4:48/km",
+      "hr": 182,
+      "segment": "템포 러닝"
+    },
+    {
+      "min": 13,
+      "pace": "4:48/km",
+      "hr": 182,
+      "segment": "템포 러닝"
+    },
+    {
+      "min": 14,
+      "pace": "4:48/km",
+      "hr": 182,
+      "segment": "템포 러닝"
+    },
+    {
+      "min": 15,
+      "pace": "4:48/km",
+      "hr": 182,
+      "segment": "템포 러닝"
+    },
+    {
+      "min": 16,
+      "pace": "4:48/km",
+      "hr": 182,
+      "segment": "템포 러닝"
+    },
+    {
+      "min": 17,
+      "pace": "4:48/km",
+      "hr": 182,
+      "segment": "템포 러닝"
+    },
+    {
+      "min": 18,
+      "pace": "4:48/km",
+      "hr": 182,
+      "segment": "템포 러닝"
+    },
+    {
+      "min": 19,
+      "pace": "4:48/km",
+      "hr": 182,
+      "segment": "템포 러닝"
+    },
+    {
+      "min": 20,
+      "pace": "4:48/km",
+      "hr": 182,
+      "segment": "템포 러닝"
+    },
+    {
+      "min": 21,
+      "pace": "4:48/km",
+      "hr": 182,
+      "segment": "템포 러닝"
+    },
+    {
+      "min": 22,
+      "pace": "4:48/km",
+      "hr": 182,
+      "segment": "템포 러닝"
+    },
+    {
+      "min": 23,
+      "pace": "4:49/km",
+      "hr": 182,
+      "segment": "템포 러닝"
+    },
+    {
+      "min": 24,
+      "pace": "6:43/km",
+      "hr": 164,
+      "segment": "마무리 러닝"
+    },
+    {
+      "min": 25,
+      "pace": "6:43/km",
+      "hr": 151,
+      "segment": "마무리 러닝"
+    },
+    {
+      "min": 26,
+      "pace": "6:43/km",
+      "hr": 149,
+      "segment": "마무리 러닝"
+    },
+    {
+      "min": 27,
+      "pace": "6:43/km",
+      "hr": 149,
+      "segment": "마무리 러닝"
+    },
+    {
+      "min": 28,
+      "pace": "6:43/km",
+      "hr": 149,
+      "segment": "마무리 러닝"
+    },
+    {
+      "min": 29,
+      "pace": "6:43/km",
+      "hr": 149,
+      "segment": "마무리 러닝"
+    }
+  ],
+  "pace_summary": {
+    "first_half_pace": "5:54/km",
+    "second_half_pace": "5:34/km",
+    "half_diff_sec": -20,
+    "first_split_pace": "6:43/km",
+    "fastest_split_pace": "4:48/km",
+    "slowest_split_pace": "6:43/km"
+  },
+  "next_session": {
+    "zone_label": "편함",
+    "minutes": 20
+  },
+  "caution": {
+    "distance_unreliable": false,
+    "plan_alignment_estimated": true
+  }
+}

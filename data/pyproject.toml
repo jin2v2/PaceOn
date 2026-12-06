@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paceon-summary-pipeline"
+version = "0.1.0"
+description = "PaceOn raw and summary Kafka ingestion, HDFS storage and Spark aggregation"
+requires-python = ">=3.12"
+dependencies = [
+  "confluent-kafka==2.13.2",
+  "pyarrow==23.0.1",
+  "jsonschema==4.26.0",
+  "requests==2.32.5",
+  "tzdata==2026.4; platform_system == 'Windows'",
+]
+
+[project.optional-dependencies]
+spark = ["pyspark==3.5.6"]
+
+[project.scripts]
+paceon-summary = "paceon_kafka.summary:main"
+paceon-raw = "paceon_kafka.raw:main"
+paceon-weekly = "paceon_spark.weekly:main"
+paceon-analysis = "paceon_analysis.cli:main"
+
+[tool.setuptools]
+packages = ["paceon_contracts", "paceon_observability", "paceon_kafka", "paceon_hadoop", "paceon_spark", "paceon_analysis", "paceon_model_service"]
+package-dir = {paceon_contracts = "pipeline-common/paceon_contracts", paceon_observability = "pipeline-common/paceon_observability", paceon_kafka = "kafka/paceon_kafka", paceon_hadoop = "hadoop/paceon_hadoop", paceon_spark = "spark/paceon_spark", paceon_analysis = "analysis-worker/paceon_analysis", paceon_model_service = "model-service/paceon_model_service"}
+
+[tool.setuptools.package-data]
+paceon_contracts = ["*.json"]

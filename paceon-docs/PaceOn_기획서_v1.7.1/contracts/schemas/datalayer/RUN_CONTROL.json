@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paceon.example/schemas/datalayer/RUN_CONTROL.json",
+  "title": "RUN_CONTROL",
+  "x-source": "기획서 02·model-integration-contract.md; ai2 원문 schema 대조 전",
+  "x-path": "/paceon/v3/run_control",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "schemaVersion",
+    "sessionId",
+    "commandId",
+    "command",
+    "occurredAt"
+  ],
+  "properties": {
+    "type": {
+      "const": "RUN_CONTROL"
+    },
+    "schemaVersion": {
+      "const": 3
+    },
+    "sessionId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "commandId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "command": {
+      "enum": [
+        "START",
+        "PAUSE",
+        "RESUME",
+        "STOP"
+      ]
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "effective_auto_pause_enabled": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "START"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "effective_auto_pause_enabled"
+        ]
+      }
+    }
+  ],
+  "description": "START의 세션 유효 자동 정지 설정. 처방/테스트 false, 자유 러닝은 기본 false인 사용자 설정. commandId 멱등 적용."
+}

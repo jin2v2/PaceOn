@@ -1,0 +1,48 @@
+{
+  "sample": "05-first-run",
+  "model": "claude-haiku-4-5-20251001",
+  "prompt_version": "v0.1",
+  "attempts": [
+    {
+      "n": 1,
+      "violations": [],
+      "output": {
+        "headline": "계획 완벽하게 실행한 템포 러닝",
+        "sections": {
+          "today": "30분간 계획대로 진행한 목표 러닝이에요. 준비 구간부터 마무리까지 각 세트의 페이스를 정확히 맞췄고, 같은 속도에서의 부담도 평소 수준이었어요. 처음 기록이라 오늘의 흐름이 기준이 될 거예요.",
+          "character": "준비 구간에서 심박이 안정적으로 올라오다가 템포 러닝에 진입하며 급격히 상승했어요. 9분차부터 페이스를 5:05/km로 높였을 때 심박도 165에서 176까지 올랐고, 그 이후로는 같은 강도를 유지하며 흔들리지 않았어요. 마무리 구간에서 다시 편한 페이스로 내려가자 심박도 함께 내려왔는데, 전반적으로 강도에 따른 반응이 명확하고 안정적이었어요. 후반부가 전반부보다 약 17초 빨랐지만, 이는 템포 러닝 비중이 후반으로 쏠려 있기 때문이에요.",
+          "vs_usual": null,
+          "trend": null
+        },
+        "suggestion_action": "다음에는 보통 강도로 40분 정도 뛰어볼까요?"
+      }
+    }
+  ],
+  "attempt": 1,
+  "usage": {
+    "input_tokens": 6360,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 502,
+    "service_tier": "standard",
+    "inference_geo": "not_available"
+  },
+  "output": {
+    "headline": "계획 완벽하게 실행한 템포 러닝",
+    "sections": {
+      "today": "30분간 계획대로 진행한 목표 러닝이에요. 준비 구간부터 마무리까지 각 세트의 페이스를 정확히 맞췄고, 같은 속도에서의 부담도 평소 수준이었어요. 처음 기록이라 오늘의 흐름이 기준이 될 거예요.",
+      "character": "준비 구간에서 심박이 안정적으로 올라오다가 템포 러닝에 진입하며 급격히 상승했어요. 9분차부터 페이스를 5:05/km로 높였을 때 심박도 165에서 176까지 올랐고, 그 이후로는 같은 강도를 유지하며 흔들리지 않았어요. 마무리 구간에서 다시 편한 페이스로 내려가자 심박도 함께 내려왔는데, 전반적으로 강도에 따른 반응이 명확하고 안정적이었어요. 후반부가 전반부보다 약 17초 빨랐지만, 이는 템포 러닝 비중이 후반으로 쏠려 있기 때문이에요.",
+      "vs_usual": null,
+      "trend": null
+    },
+    "suggestion_action": "다음에는 보통 강도로 40분 정도 뛰어볼까요?"
+  },
+  "violations": [],
+  "elapsed_s": 5.6,
+  "chars": 397,
+  "passed": true
+}

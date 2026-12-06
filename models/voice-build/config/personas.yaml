@@ -1,0 +1,110 @@
+# 음색 5종. CLAUDE.md의 표가 원본이다.
+#
+# 규칙 (위반 시 설계 위반):
+#   - 프롬프트에는 성별·나이·피치·속도·질감·울림만 넣는다.
+#   - 성격/감정("불안한", "무심한", "격려하는")은 절대 넣지 않는다.
+#     캐릭터 성격은 Script Bank 문구가 담당한다.
+#   - 실존 인물·성우·애니 캐릭터 이름은 절대 넣지 않는다.
+#
+# voiceId와 persona는 분리한다. persona 매핑은 음색 확정 후 별도로 정하므로
+# 이 파일에 persona를 적지 않는다.
+#
+# prompt_ko / prompt_en 을 모두 둔다. Qwen3-TTS는 공식 예시가 중국어/영어뿐이고
+# 한국어 instruct 예시가 없다. 어느 쪽이 잘 먹히는지는 실측으로 정한다.
+#   python -m src.design --voice voice_05 --lang ko
+#   python -m src.design --voice voice_05 --lang en
+
+defaults:
+  language: Korean        # 합성 대상 언어. instruct 언어와 별개 파라미터다.
+  n: 8                    # 후보 생성 수
+  reference_line: medium  # embedding 추출에 쓸 대사 (script_bank.yaml의 키)
+
+voices:
+  voice_01:
+    spec:
+      gender: 여성
+      age: 10세
+      pitch: 높음
+      rate: 보통
+      texture: 맑고 귀여운
+      resonance: 가볍고 얇은
+    prompt_ko: "10세 여자아이 목소리. 높은 음높이, 보통 말속도. 맑고 귀여운 음색, 가볍고 얇은 울림."
+    prompt_en: "Female, 10 years old, high pitch, normal speaking rate, clear and cute timbre, light and thin resonance."
+    # 아동 음색은 학습 데이터가 적어 품질 편차가 크다. 후보를 더 본다.
+    n: 16
+    # voice_02와 스펙이 유사해 모델이 같은 지점으로 수렴하기 쉽다.
+    compare_with: [voice_02]
+
+  voice_02:
+    spec:
+      gender: 남성
+      age: 7세
+      pitch: 매우 높음
+      rate: 보통
+      texture: 맑고 또렷하고 귀엽고 순수한
+      resonance: 가볍고 얇은
+    prompt_ko: "7세 남자아이 목소리. 매우 높은 음높이, 보통 말속도. 맑고 또렷하며 귀엽고 순수한 음색, 가볍고 얇은 울림."
+    prompt_en: "Male, 7 years old, very high pitch, normal speaking rate, clear, crisp, cute and innocent timbre, light and thin resonance."
+    n: 16
+    compare_with: [voice_01]
+
+  voice_03:
+    spec:
+      gender: 여성
+      age: 20세
+      pitch: 낮음
+      rate: 보통
+      texture: 또렷하고 분명한 발음
+      resonance: 코맹맹이한 비음
+    prompt_ko: "20세 여성 목소리. 낮은 음높이, 보통 말속도. 또렷하고 분명한 발음, 코맹맹이한 비음이 섞인 울림."
+    prompt_en: "Female, 20 years old, low pitch, normal speaking rate, crisp and clearly articulated, nasal resonance."
+    n: 12
+    compare_with: [voice_04]
+    # 비음 속성은 모델이 무시하는 경우가 많다. 후보를 충분히 뽑아도 안 나오면
+    # 포기하고 이 축으로 03/04를 구분한다.
+    fallback_axis: "말속도와 질감 (또렷 vs 허스키)"
+
+  voice_04:
+    spec:
+      gender: 여성
+      age: 17세
+      pitch: 낮음
+      rate: 느림
+      texture: 허스키하고 거친
+      resonance: 코맹맹이한 비음
+    prompt_ko: "17세 여성 목소리. 낮은 음높이, 느린 말속도. 허스키하고 거친 음색, 코맹맹이한 비음이 섞인 울림."
+    prompt_en: "Female, 17 years old, low pitch, slow speaking rate, husky and raspy timbre, nasal resonance."
+    n: 12
+    compare_with: [voice_03]
+    fallback_axis: "말속도와 질감 (또렷 vs 허스키)"
+
+  # 검토용. CLAUDE.md는 음색 5종을 규정하므로 6번째 채택은 별도 승인이 필요하다.
+  # 원본 설명에서 성격("밝고 순수하며 얌전한", "장난기와 호기심")과 연기 지시
+  # ("과장해서 어린아이처럼 연기하지 말고")를 제거하고 음색 속성만 남겼다.
+  # 제거한 성격은 Script Bank 문구가 담당한다.
+  voice_06:
+    spec:
+      gender: 중성
+      age: 어린아이
+      pitch: 높음
+      rate: 약간 느림
+      texture: 부드럽고 포근하고 말랑한, 숨이 살짝 섞인
+      resonance: 은은한 비음, 가까운 거리감
+    prompt_ko: "중성적인 어린아이 목소리. 높은 음높이, 약간 느린 말속도. 부드럽고 포근하며 말랑한 음색, 숨이 살짝 섞인 기식음. 은은한 비음이 있는 가까운 울림. 이완된 발성으로 또렷하게 발음."
+    prompt_en: "Androgynous young child voice, high pitch, slightly slow speaking rate, soft and plush timbre with a light breathy quality, gentle nasal resonance, close intimate resonance, relaxed articulation with clear diction."
+    # 아동 음색 + 비음. 둘 다 난점이라 후보를 많이 본다.
+    n: 12
+    compare_with: [voice_01, voice_02]
+    fallback_axis: "기식음(숨 섞임)과 말속도 — 비음이 안 나오면 이 축으로 01/02와 구분"
+
+  voice_05:
+    spec:
+      gender: 남성
+      age: 20세
+      pitch: 중간
+      rate: 보통
+      texture: 맑고 깨끗한
+      resonance: 가벼운
+    prompt_ko: "20세 남성 목소리. 중간 음높이, 보통 말속도. 맑고 깨끗한 음색, 가벼운 울림."
+    prompt_en: "Male, 20 years old, mid pitch, normal speaking rate, clear and clean timbre, light resonance."
+    n: 8

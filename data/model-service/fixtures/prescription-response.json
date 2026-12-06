@@ -1,0 +1,55 @@
+{
+  "data": {
+    "requested_zone": "Z2",
+    "built_zone": "Z2",
+    "available_min": 30,
+    "target_distance_m": 4918,
+    "capped": false,
+    "flags": [
+      "weekly_increase_gt_20pct"
+    ],
+    "segments": [
+      {
+        "segment_no": 0,
+        "segment_type": "E",
+        "duration_s": 1800,
+        "target_pace_sec_per_km": 366,
+        "target_hr_bpm": 142
+      }
+    ],
+    "model_context": {
+      "prescription_id": null,
+      "user_id": "7",
+      "created_at": null,
+      "requested_zone": "Z2",
+      "zone": "Z2",
+      "available_min": 30.0,
+      "state_snapshot": {
+        "vdot": 40.1,
+        "hrmax": 188,
+        "longest_30d_km": 4.52,
+        "weekly_km_prev": 6.2,
+        "weekly_km_cur": 4.52
+      },
+      "segments": [
+        {
+          "label": "E",
+          "minutes": 30.0,
+          "pace_sec_km": 366.0341415582099,
+          "pct_vdot": 0.7,
+          "hr_bpm": 142
+        }
+      ],
+      "total_min": 30.0,
+      "dist_km": 4.917574061090005,
+      "avg_pace_sec_km": 366.03414155820985,
+      "capped": false,
+      "flags": [
+        "weekly_increase_gt_20pct"
+      ],
+      "confidence": "high",
+      "algo_version": "2026.09.21-2",
+      "config_hash": "1447152eadbf0a7b"
+    }
+  }
+}

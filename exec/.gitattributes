@@ -1,0 +1,5 @@
+# Normalize documents to LF in both Git and working trees for stable checksums.
+*.md text eol=lf
+SHA256SUMS.txt text eol=lf
+*.dump binary
+.gitattributes text eol=lf

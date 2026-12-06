@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paceon.app/contracts/run.reprocess.schema.json",
+  "title": "run.reprocess",
+  "description": "Kafka run.reprocess (키 run_id). RPE 도착·늦은 묶음(api-app), 알고리즘 변경(배치). 같은 algo_version 이면 덮어쓰기, 새 버전이면 새 행.",
+  "type": "object",
+  "required": ["run_id", "reason", "algo_version"],
+  "additionalProperties": false,
+  "properties": {
+    "run_id": { "type": "string" },
+    "reason": { "type": "string", "enum": ["rpe_arrived", "late_chunk", "algo_change", "manual"] },
+    "algo_version": { "type": "string", "pattern": "^[0-9]{4}\\.[0-9]{2}\\.[0-9]{2}-[0-9]+$" }
+  }
+}

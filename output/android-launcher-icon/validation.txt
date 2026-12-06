@@ -1,0 +1,8 @@
+Source: 1254x1254 RGBA; transparent pixels: 1188655
+Cutout bounds: {X=267,Y=184,Width=734,Height=916}
+Enclosing radius: 484.78
+mdpi: foreground 108px; legacy 48px; radial extent 30.70dp <= 33dp
+hdpi: foreground 162px; legacy 72px; radial extent 31.22dp <= 33dp
+xhdpi: foreground 216px; legacy 96px; radial extent 31.42dp <= 33dp
+xxhdpi: foreground 324px; legacy 144px; radial extent 31.61dp <= 33dp
+xxxhdpi: foreground 432px; legacy 192px; radial extent 31.61dp <= 33dp

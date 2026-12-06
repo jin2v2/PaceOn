@@ -1,0 +1,17 @@
+# PaceOn Voice Build Pipeline (Qwen3-TTS)
+#
+# 주의: 패키지 이름은 qwen-tts 다. qwen3-tts 가 아니다.
+#   PyPI에 qwen3-tts 라는 별개 패키지가 실재한다(개인용 MLX CLI 도구,
+#   author/license 없음, 의존성 완전히 다름). 모델 이름이 Qwen3-TTS라서
+#   오타하기 쉬우니 이 파일로 고정한다.
+#   공식 모델 카드가 지정하는 명령: pip install -U qwen-tts
+
+qwen-tts==0.1.1
+
+PyYAML
+numpy
+soundfile
+
+# torch/torchaudio는 플랫폼에 맞춰 별도 설치한다.
+#   CUDA: pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu124
+#   CPU : pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu

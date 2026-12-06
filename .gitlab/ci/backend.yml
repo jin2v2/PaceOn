@@ -1,0 +1,298 @@
+.backend_changes: &backend_changes
+  - backend/**/*
+  - infrastructure/service-server/compose.backend.yaml
+  - infrastructure/service-server/compose.worker.yaml
+  - infrastructure/service-server/deploy-backend.sh
+  - infrastructure/service-server/deploy-worker.sh
+  - .gitlab-ci.yml
+  - .gitlab/ci/backend.yml
+
+.worker_image_changes: &worker_image_changes
+  - backend/worker-app/**/*
+  - backend/domain/**/*
+  - backend/build.gradle
+  - backend/settings.gradle
+  - backend/gradle/**/*
+  - backend/gradlew
+  - backend/.dockerignore
+  - infrastructure/service-server/compose.worker.yaml
+  - infrastructure/service-server/deploy-worker.sh
+  - .gitlab-ci.yml
+  - .gitlab/ci/backend.yml
+
+.api_image_changes: &api_image_changes
+  - backend/api-app/**/*
+  - backend/domain/**/*
+  - backend/build.gradle
+  - backend/settings.gradle
+  - backend/gradle/**/*
+  - backend/gradlew
+  - backend/.dockerignore
+  - infrastructure/service-server/compose.backend.yaml
+  - infrastructure/service-server/deploy-backend.sh
+  - .gitlab-ci.yml
+  - .gitlab/ci/backend.yml
+
+.runner_defaults:
+  tags:
+    - paceon-ci
+
+service-compose-verify:
+  extends: .runner_defaults
+  stage: test
+  image: docker:29-cli
+  variables:
+    API_IMAGE: "example.invalid/paceon-backend:api-verify"
+    WORKER_IMAGE: "example.invalid/paceon-backend:worker-verify"
+    API_HOST_PORT: "8081"
+    PACEON_NETWORK: "paceon-dev-net"
+    POSTGRES_DB: "paceon_dev"
+    POSTGRES_USER: "paceon_dev_admin"
+    POSTGRES_PASSWORD: "compose-verification-only"
+    SPRING_FLYWAY_ENABLED: "true"
+    SPRING_JPA_HIBERNATE_DDL_AUTO: "validate"
+    REDIS_PASSWORD: "compose-verification-only"
+    JWT_SECRET_KEY: "compose-verification-only"
+    REDIS_KEY_PREFIX: "paceon:dev:auth"
+    GOOGLE_OAUTH_CLIENT_ID: "compose-verification-only.apps.googleusercontent.com"
+    KAFKA_BOOTSTRAP_SERVERS: "172.26.13.249:9092"
+    RUN_RAW_TOPIC: "paceon.dev.run.raw.v2"
+    RUN_ENDED_TOPIC: "paceon.dev.run.ended.v2"
+    RUN_REPORT_READY_TOPIC: "paceon.dev.run.report.ready.v2"
+    RUN_REPORT_READY_DLT_TOPIC: "paceon.dev.run.report.ready.dlt.v2"
+    AI_COMMENT_ENABLED: "true"
+    AI_COMMENT_TOPIC: "paceon.dev.run.report.ready.v2"
+    AI_COMMENT_GROUP: "paceon-ai-comment"
+    GMS_BASE_URL: "https://gms.ssafy.io/gmsapi"
+    GMS_API_KEY: "compose-verification-only"
+    GMS_MODEL: "gpt-5.4-mini"
+    AI_PROMPT_VERSION: "v0.1"
+    PACEON_MODEL_SERVICE_URL: "http://172.26.13.249:8091"
+    PACEON_WORKER_MODEL_ALLOWED_HOSTS: "172.26.13.249"
+    PACEON_MODEL_SERVICE_TOKEN: "compose-verification-token-0123456789abcdef"
+  script:
+    - docker compose --file infrastructure/service-server/compose.backend.yaml config --quiet
+    - docker compose --file infrastructure/service-server/compose.worker.yaml config --quiet
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - infrastructure/service-server/compose.backend.yaml
+        - infrastructure/service-server/compose.worker.yaml
+        - infrastructure/service-server/deploy-backend.sh
+        - infrastructure/service-server/deploy-worker.sh
+        - .gitlab-ci.yml
+        - .gitlab/ci/backend.yml
+
+# Jib builds Java container images without a Docker daemon or privileged service.
+.gradle_defaults:
+  extends: .runner_defaults
+  image: eclipse-temurin:17-jdk-jammy
+  variables:
+    GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+  cache:
+    key: "gradle-$CI_PROJECT_ID"
+    paths:
+      - .gradle/caches/
+      - .gradle/wrapper/
+  before_script:
+    - chmod +x backend/gradlew
+
+backend-test:
+  extends: .gradle_defaults
+  stage: test
+  script:
+    - cd backend
+    - ./gradlew clean test --no-daemon
+  artifacts:
+    when: always
+    expire_in: 7 days
+    reports:
+      junit:
+        - backend/api-app/build/test-results/test/TEST-*.xml
+        - backend/worker-app/build/test-results/test/TEST-*.xml
+  rules:
+    - changes: *backend_changes
+
+# Merge requests build a local image tar without publishing.
+api-image-verify:
+  extends: .gradle_defaults
+  stage: build
+  needs:
+    - job: backend-test
+      artifacts: false
+  script:
+    - cd backend
+    - ./gradlew :api-app:jibBuildTar --image=paceon-api:verify --no-daemon
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes: *api_image_changes
+
+# Protected develop/master branches publish immutable images to Docker Hub.
+api-image-publish:
+  extends: .gradle_defaults
+  stage: build
+  needs:
+    - job: backend-test
+      artifacts: false
+  before_script:
+    - chmod +x backend/gradlew
+    - test -n "$DOCKERHUB_USERNAME"
+    - test -n "$DOCKERHUB_TOKEN"
+  script:
+    - API_IMAGE="${DOCKERHUB_USERNAME}/paceon-backend:api-${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}"
+    - >-
+      ./backend/gradlew -p backend :api-app:jib
+      --image="$API_IMAGE"
+      "-Djib.to.auth.username=$DOCKERHUB_USERNAME"
+      "-Djib.to.auth.password=$DOCKERHUB_TOKEN"
+      --no-daemon
+    - printf 'API_IMAGE=%s\n' "$API_IMAGE" > api-image.env
+  artifacts:
+    expire_in: 7 days
+    reports:
+      dotenv: api-image.env
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "master"'
+      changes: *api_image_changes
+
+# Merge requests verify that the worker can be assembled without publishing it.
+worker-image-verify:
+  extends: .gradle_defaults
+  stage: build
+  needs:
+    - job: backend-test
+      artifacts: false
+  script:
+    - cd backend
+    - ./gradlew :worker-app:jibBuildTar --image=paceon-report-worker:verify --no-daemon
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes: *worker_image_changes
+
+# Protected branches publish an immutable report-worker image.
+worker-image-publish:
+  extends: .gradle_defaults
+  stage: build
+  needs:
+    - job: backend-test
+      artifacts: false
+  before_script:
+    - chmod +x backend/gradlew
+    - test -n "$DOCKERHUB_USERNAME"
+    - test -n "$DOCKERHUB_TOKEN"
+  script:
+    - WORKER_IMAGE="${DOCKERHUB_USERNAME}/paceon-backend:worker-${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}"
+    - >-
+      ./backend/gradlew -p backend :worker-app:jib
+      --image="$WORKER_IMAGE"
+      "-Djib.to.auth.username=$DOCKERHUB_USERNAME"
+      "-Djib.to.auth.password=$DOCKERHUB_TOKEN"
+      --no-daemon
+    - printf 'WORKER_IMAGE=%s\n' "$WORKER_IMAGE" > worker-image.env
+  artifacts:
+    expire_in: 7 days
+    reports:
+      dotenv: worker-image.env
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "master"'
+      changes: *worker_image_changes
+
+.deploy_api:
+  extends: .runner_defaults
+  stage: deploy
+  image: alpine:3.23
+  before_script:
+    - apk add --no-cache openssh-client
+    - test -n "$DOCKERHUB_USERNAME"
+    - test -n "$DOCKERHUB_TOKEN"
+    - install -d -m 700 "$HOME/.ssh"
+  script:
+    - cp "$DEPLOY_KNOWN_HOSTS" "$HOME/.ssh/known_hosts"
+    - chmod 600 "$HOME/.ssh/known_hosts" "$DEPLOY_SSH_PRIVATE_KEY"
+    - scp -i "$DEPLOY_SSH_PRIVATE_KEY" infrastructure/service-server/compose.backend.yaml "ubuntu@$DEPLOY_HOST:/tmp/paceon-backend-compose.yaml"
+    - scp -i "$DEPLOY_SSH_PRIVATE_KEY" infrastructure/service-server/deploy-backend.sh "ubuntu@$DEPLOY_HOST:/tmp/paceon-deploy-backend.sh"
+    - printf '%s' "$DOCKERHUB_TOKEN" | ssh -i "$DEPLOY_SSH_PRIVATE_KEY" "ubuntu@$DEPLOY_HOST" "sudo docker login --username '$DOCKERHUB_USERNAME' --password-stdin"
+    - >-
+      ssh -i "$DEPLOY_SSH_PRIVATE_KEY" "ubuntu@$DEPLOY_HOST"
+      "sudo install -d -m 0755 /opt/paceon/service-server/$DEPLOY_ENV/app /opt/paceon/service-server/scripts &&
+      sudo install -m 0644 /tmp/paceon-backend-compose.yaml /opt/paceon/service-server/$DEPLOY_ENV/app/compose.yaml &&
+      sudo install -m 0755 /tmp/paceon-deploy-backend.sh /opt/paceon/service-server/scripts/deploy-backend.sh &&
+      sudo /opt/paceon/service-server/scripts/deploy-backend.sh '$DEPLOY_ENV' '$API_IMAGE'"
+
+deploy-api-dev:
+  extends: .deploy_api
+  resource_group: service-server-development
+  needs:
+    - job: api-image-publish
+      artifacts: true
+  variables:
+    DEPLOY_ENV: dev
+    DEPLOY_HOST: "$DEV_DEPLOY_HOST"
+    DEPLOY_SSH_PRIVATE_KEY: "$DEV_DEPLOY_SSH_PRIVATE_KEY"
+    DEPLOY_KNOWN_HOSTS: "$DEV_DEPLOY_KNOWN_HOSTS"
+  environment:
+    name: development
+    url: https://dev-api.paceon.world
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop" && $DEV_DEPLOY_HOST && $DEV_DEPLOY_SSH_PRIVATE_KEY && $DEV_DEPLOY_KNOWN_HOSTS'
+      changes: *api_image_changes
+
+deploy-api-prod:
+  extends: .deploy_api
+  needs:
+    - job: api-image-publish
+      artifacts: true
+  variables:
+    DEPLOY_ENV: prod
+    DEPLOY_HOST: "$PROD_DEPLOY_HOST"
+    DEPLOY_SSH_PRIVATE_KEY: "$PROD_DEPLOY_SSH_PRIVATE_KEY"
+    DEPLOY_KNOWN_HOSTS: "$PROD_DEPLOY_KNOWN_HOSTS"
+  environment:
+    name: production
+    url: https://api.paceon.world
+  when: manual
+  allow_failure: false
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master" && $PROD_DEPLOY_HOST && $PROD_DEPLOY_SSH_PRIVATE_KEY && $PROD_DEPLOY_KNOWN_HOSTS'
+      changes: *api_image_changes
+
+.deploy_worker:
+  extends: .runner_defaults
+  stage: deploy
+  image: alpine:3.23
+  before_script:
+    - apk add --no-cache openssh-client
+    - test -n "$DOCKERHUB_USERNAME"
+    - test -n "$DOCKERHUB_TOKEN"
+    - install -d -m 700 "$HOME/.ssh"
+  script:
+    - cp "$DEPLOY_KNOWN_HOSTS" "$HOME/.ssh/known_hosts"
+    - chmod 600 "$HOME/.ssh/known_hosts" "$DEPLOY_SSH_PRIVATE_KEY"
+    - scp -i "$DEPLOY_SSH_PRIVATE_KEY" infrastructure/service-server/compose.worker.yaml "ubuntu@$DEPLOY_HOST:/tmp/paceon-worker-compose-${CI_JOB_ID}.yaml"
+    - scp -i "$DEPLOY_SSH_PRIVATE_KEY" infrastructure/service-server/deploy-worker.sh "ubuntu@$DEPLOY_HOST:/tmp/paceon-deploy-worker-${CI_JOB_ID}.sh"
+    - printf '%s' "$DOCKERHUB_TOKEN" | ssh -i "$DEPLOY_SSH_PRIVATE_KEY" "ubuntu@$DEPLOY_HOST" "sudo docker login --username '$DOCKERHUB_USERNAME' --password-stdin"
+    - >-
+      ssh -i "$DEPLOY_SSH_PRIVATE_KEY" "ubuntu@$DEPLOY_HOST"
+      "sudo install -d -m 0755 /opt/paceon/service-server/$DEPLOY_ENV/worker /opt/paceon/service-server/scripts &&
+      sudo install -m 0644 /tmp/paceon-worker-compose-${CI_JOB_ID}.yaml /opt/paceon/service-server/$DEPLOY_ENV/worker/compose.yaml &&
+      sudo install -m 0755 /tmp/paceon-deploy-worker-${CI_JOB_ID}.sh /opt/paceon/service-server/scripts/deploy-worker.sh &&
+      sudo rm -f /tmp/paceon-worker-compose-${CI_JOB_ID}.yaml /tmp/paceon-deploy-worker-${CI_JOB_ID}.sh &&
+      sudo /opt/paceon/service-server/scripts/deploy-worker.sh '$DEPLOY_ENV' '$WORKER_IMAGE'"
+
+deploy-worker-dev:
+  extends: .deploy_worker
+  resource_group: service-server-development
+  needs:
+    - job: worker-image-publish
+      artifacts: true
+  variables:
+    DEPLOY_ENV: dev
+    DEPLOY_HOST: "$DEV_DEPLOY_HOST"
+    DEPLOY_SSH_PRIVATE_KEY: "$DEV_DEPLOY_SSH_PRIVATE_KEY"
+    DEPLOY_KNOWN_HOSTS: "$DEV_DEPLOY_KNOWN_HOSTS"
+  environment:
+    name: development
+    url: https://dev-api.paceon.world
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop" && $DEV_DEPLOY_HOST && $DEV_DEPLOY_SSH_PRIVATE_KEY && $DEV_DEPLOY_KNOWN_HOSTS'
+      changes: *worker_image_changes

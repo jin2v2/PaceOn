@@ -1,0 +1,95 @@
+{
+  "voiceId": "voice_06",
+  "confirmedAt": "2026-09-04T07:03:50+00:00",
+  "spec": {
+    "gender": "중성",
+    "age": "어린아이",
+    "pitch": "높음",
+    "rate": "약간 느림",
+    "texture": "부드럽고 포근하고 말랑한, 숨이 살짝 섞인",
+    "resonance": "은은한 비음, 가까운 거리감"
+  },
+  "prompt": "중성적인 어린아이 목소리. 높은 음높이, 약간 느린 말속도. 부드럽고 포근하며 말랑한 음색, 숨이 살짝 섞인 기식음. 은은한 비음이 있는 가까운 울림. 이완된 발성으로 또렷하게 발음.",
+  "promptLang": "ko",
+  "sourceCandidate": "ko_012",
+  "seed": 20260915,
+  "sampling": {
+    "do_sample": true,
+    "temperature": 0.95,
+    "top_k": 50,
+    "top_p": 0.95,
+    "repetition_penalty": 1.05,
+    "max_new_tokens": 1024
+  },
+  "language": "Korean",
+  "designModel": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign@5ecdb67327fd37bb2e042aab12ff7391903235d3",
+  "baseModel": "Qwen/Qwen3-TTS-12Hz-1.7B-Base@fd4b254389122332181a7c3db7f27e918eec64e3",
+  "audioPolicy": {
+    "master": {
+      "sample_rate": 24000,
+      "channels": 1,
+      "codec": "pcm_s16le",
+      "format": "wav"
+    },
+    "loudness": {
+      "integrated_lufs": -16.0,
+      "true_peak_dbtp": -1.5,
+      "lra_lu": 11.0,
+      "linear": true
+    },
+    "trim": {
+      "threshold_db": -50,
+      "detection": "peak",
+      "pad_head_ms": 60,
+      "pad_tail_ms": 60
+    }
+  },
+  "embedding": {
+    "file": "speaker_embedding.npy",
+    "shape": [
+      2048
+    ],
+    "dtype": "float32",
+    "sha256": "5f2d62b0067dc2d0d1565dd840eb926fca6e189c90248953c44bc95c852a2d7c"
+  },
+  "reference": {
+    "line": "medium",
+    "file": "reference.wav",
+    "text": "지금까지 잘 왔어. 목표 범위 안이야, 이 리듬 그대로 가자.",
+    "iclMode": true,
+    "xVectorOnlyMode": false,
+    "sha256": "e5250c26a40a73d949e5870f53e5acefceb2d7f7b605ee4ecda3f80501f568eb"
+  },
+  "lines": {
+    "short": {
+      "event": "PACE_TOO_FAST",
+      "text": "페이스가 조금 올라갔어. 보폭을 줄여보자.",
+      "file": "ko_012_short.wav",
+      "durationSec": 3.6,
+      "qc": []
+    },
+    "medium": {
+      "event": "DISTANCE_MILESTONE",
+      "text": "지금까지 잘 왔어. 목표 범위 안이야, 이 리듬 그대로 가자.",
+      "file": "ko_012_medium.wav",
+      "durationSec": 6.167,
+      "qc": []
+    },
+    "long": {
+      "event": "RUN_STARTED",
+      "text": "오늘은 목표 페이스를 유지하는 러닝이야. 초반부터 서두르지 말고 같은 리듬으로 가보자.",
+      "file": "ko_012_long.wav",
+      "durationSec": 6.102,
+      "qc": []
+    }
+  },
+  "persona": null,
+  "refCode": {
+    "file": "ref_code.npy",
+    "shape": [
+      78,
+      16
+    ],
+    "sha256": "930eb00c4419a80e8b0b818f6c3f0a236e8a45b2d7ce6ad1d44bbbfb15f030ab"
+  }
+}

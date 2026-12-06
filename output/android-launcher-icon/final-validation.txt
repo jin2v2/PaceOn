@@ -1,0 +1,1 @@
+512x512; 32-bit RGBA PNG; sRGB; 312923 bytes (305.6 KiB); all pixels opaque; square canvas with no corner mask or external shadow; all PNG chunk CRCs valid; source art bounds={X=59,Y=148,Width=1114,Height=1074}

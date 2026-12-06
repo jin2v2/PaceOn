@@ -1,0 +1,18 @@
+[
+  {
+    "user_id": 7,
+    "week_start": null,
+    "run_type": "TARGET",
+    "final_observations": 1,
+    "distance_m": 2000.0,
+    "active_duration_s": 800
+  },
+  {
+    "user_id": 7,
+    "week_start": "2026-09-07",
+    "run_type": "TARGET",
+    "final_observations": 2,
+    "distance_m": 4020.25,
+    "active_duration_s": 1522
+  }
+]

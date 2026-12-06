@@ -1,0 +1,226 @@
+# models/voice-build/scripts/script_bank.yaml
+meta:
+  tone: 반말체 (친근한 또래 말투)
+  voice: voice_06
+  number_reading: hangul_literal   # 숫자를 한글로 직접 치환
+  version: 3
+
+# ---------- 음색 탐색용 판정 대사 ----------
+# src/design.py 가 후보를 뽑을 때 후보마다 이 문장들을 합성한다. 배포물이 아니다.
+# "안녕하세요" 같은 일반 문장이 아니라 아래 events 의 실제 대사를 써야
+# 러닝 중에 어떻게 들릴지 판정할 수 있다.
+#
+# short / medium / long 세 개는 필수다. medium 이 speaker embedding 추출
+# 레퍼런스로 쓰이므로(personas.yaml 의 reference_line) 중립적인 문장을 둔다.
+design_probe:
+  short:
+    event: PACE_TOO_FAST
+    text: "어라, 지금 너무 빠른 것 같아. 괜찮아?"
+
+  medium:
+    # embedding 추출 레퍼런스. ICL 모드라 이 클립의 말속도·억양이 이후 합성에
+    # 그대로 상속된다. 차분하고 중립적인 문장이어야 한다.
+    event: RUN_STARTED
+    text: "준비됐어? 그럼 천천히, 편안하게 출발하자."
+
+  long:
+    # 아동 음색은 긴 문장에서 잘 무너진다. events 중 가장 긴 대사를 쓴다.
+    event: RUN_ENDED
+    text: "오늘 러닝은 여기까지야. 잘 달렸어. 기록을 정리해볼게."
+
+  numeric:
+    # v2에서 수치를 한글 수사로 읽게 되었으므로 발음 확인이 필요하다.
+    # 아라비아 숫자를 넣으면 안 된다. 한글로 치환된 상태로 합성한다.
+    event: SPLIT_COMPLETED_PACE
+    text: "방금 페이스는 십일분 오십구초야. 지금처럼 가자."
+
+events:
+
+  # ---------- 고정 문장 (7개) ----------
+  RUN_STARTED:
+    type: static
+    text: "준비됐어? 그럼 천천히, 편안하게 출발하자."
+
+  RUN_PAUSED:
+    type: static
+    text: "오케이. 여기서 잠깐 멈출까?"
+
+  RUN_RESUMED:
+    type: static
+    text: "좋아. 다시 천천히 가볼까?"
+
+  RUN_ENDED:
+    type: static
+    text: "오늘 러닝은 여기까지야. 잘 달렸어. 기록을 정리해볼게."
+
+  PACE_TOO_FAST:
+    type: static
+    text: "어라, 지금 너무 빠른 것 같아. 괜찮아?"
+
+  PACE_TOO_SLOW:
+    type: static
+    text: "조금 천천히 가고 있네? 힘들어?"
+
+  # 목표 거리 도달. 설계서의 GOAL_NEAR(목표 근접)와 짝이 되는 이름이다.
+  GOAL_REACHED:
+    type: static
+    text: "축하해! 오늘의 목표 거리에 도달했어."
+
+  SPLIT_COMPLETED_FALLBACK:
+    type: static
+    text: "한 구간 달렸어. 지금처럼 가자."
+
+  # ---------- SPLIT_COMPLETED (2클립 순차 재생) ----------
+  # 재생 순서: DISTANCE -> 200ms -> PACE
+  # 모든 수치는 한글로 치환된 상태로 합성한다. 아라비아 숫자를 넣지 않는다.
+
+  SPLIT_COMPLETED_DISTANCE:
+    type: numeric_template
+    unit: 100m
+    reading: hangul_literal
+    rules:
+      - name: meters
+        range: { from: 100, to: 900, step: 100 }
+        text: "{백미터_한글} 달렸어."
+        id: "dist_m_{X}00"
+        examples:
+          - { X: 1, text: "백미터 달렸어." }
+          - { X: 5, text: "오백미터 달렸어." }
+          - { X: 9, text: "구백미터 달렸어." }
+
+      - name: km_whole
+        range: { from: 1, to: 42, step: 1 }
+        text: "{정수_한글}킬로미터 달렸어."
+        id: "dist_km_{N}_0"
+        examples:
+          - { N: 1,  text: "일킬로미터 달렸어." }
+          - { N: 4,  text: "사킬로미터 달렸어." }
+          - { N: 10, text: "십킬로미터 달렸어." }
+          - { N: 21, text: "이십일킬로미터 달렸어." }
+          - { N: 42, text: "사십이킬로미터 달렸어." }
+
+      - name: km_decimal
+        range: { from: 1.1, to: 42.2, step: 0.1 }
+        text: "{정수_한글}점{소수_한글}킬로미터 달렸어."
+        id: "dist_km_{N}_{D}"
+        examples:
+          - { N: 4,  D: 5, text: "사점오킬로미터 달렸어." }
+          - { N: 20, D: 7, text: "이십점칠킬로미터 달렸어." }
+          - { N: 1,  D: 1, text: "일점일킬로미터 달렸어." }
+
+  SPLIT_COMPLETED_PACE:
+    type: numeric_template
+    unit: 1s
+    reading: hangul_literal
+    rules:
+      - name: pace_whole
+        range: { from: 180, to: 720, step: 60 }
+        text: "방금 페이스는 {분_한글}분이야. 지금처럼 가자."
+        id: "pace_{M}_00"
+        examples:
+          - { M: 6,  text: "방금 페이스는 육분이야. 지금처럼 가자." }
+          - { M: 12, text: "방금 페이스는 십이분이야. 지금처럼 가자." }
+
+      - name: pace_normal
+        range: { from: 181, to: 719, step: 1 }
+        text: "방금 페이스는 {분_한글}분 {초_한글}초야. 지금처럼 가자."
+        id: "pace_{M}_{S}"
+        examples:
+          - { M: 6,  S: 10, text: "방금 페이스는 육분 십초야. 지금처럼 가자." }
+          - { M: 5,  S: 3,  text: "방금 페이스는 오분 삼초야. 지금처럼 가자." }
+          - { M: 11, S: 59, text: "방금 페이스는 십일분 오십구초야. 지금처럼 가자." }
+
+  # ---------- ELAPSED_TIME (조각 2클립 순차 재생) ----------
+  # 재생 순서: elapsed_seq_h -> 200ms -> elapsed_seq_m
+  #
+  # SPLIT_COMPLETED 와 다르다. 저쪽은 각 클립이 단독으로도 문장이 성립하지만
+  # 여기 조각은 그렇지 않다. 둘 다 있어야 재생하고 하나라도 없으면 이벤트를
+  # 통째로 건너뛴다. "지금까지 한시간"만 재생하면 말이 끊긴다.
+  #
+  # 경과 시간은 일시정지를 제외한 활동 시간이며, 완료한 분으로 내림해 읽는다.
+  # 시(時)만 고유어 수사를 쓴다 — "일시간"은 한국어에서 쓰지 않는다.
+
+  ELAPSED_TIME:
+    type: numeric_template
+    unit: 1min
+    reading: hangul_literal
+    rules:
+      - name: elapsed_seq_h
+        range: { from: 1, to: 10, step: 1 }
+        text: "지금까지 {시_고유어}시간"
+        id: "elapsed_seq_h_{N}"
+        note: 조각. 단독 재생 금지. elapsed_seq_m 이 반드시 뒤따른다.
+        examples:
+          - { N: 1,  text: "지금까지 한시간" }
+          - { N: 5,  text: "지금까지 다섯시간" }
+          - { N: 10, text: "지금까지 열시간" }
+
+      - name: elapsed_seq_m
+        range: { from: 1, to: 59, step: 1 }
+        text: "{분_한글}분 달렸어."
+        id: "elapsed_seq_m_{M}"
+        note: 조각. 단독 재생 금지. elapsed_seq_h 가 반드시 선행한다.
+        examples:
+          - { M: 1,  text: "일분 달렸어." }
+          - { M: 20, text: "이십분 달렸어." }
+          - { M: 59, text: "오십구분 달렸어." }
+
+      - name: elapsed_m
+        range: { from: 1, to: 59, step: 1 }
+        text: "지금까지 {분_한글}분 달렸어."
+        id: "elapsed_m_{M}"
+        note: 60분 미만. 단독 완전 문장이다.
+        examples:
+          - { M: 1,  text: "지금까지 일분 달렸어." }
+          - { M: 37, text: "지금까지 삼십칠분 달렸어." }
+          - { M: 59, text: "지금까지 오십구분 달렸어." }
+
+      - name: elapsed_h
+        range: { from: 1, to: 10, step: 1 }
+        text: "지금까지 {시_고유어}시간 달렸어."
+        id: "elapsed_h_{N}"
+        note: 정각. 단독 완전 문장이다. 분 조각을 붙이지 않는다.
+        examples:
+          - { N: 1,  text: "지금까지 한시간 달렸어." }
+          - { N: 10, text: "지금까지 열시간 달렸어." }
+
+  # ---------- SPLIT_HEART_RATE (단일 클립) ----------
+  # 직전 거리 구간의 유효한 측정값 평균을 반올림한 값이다. 러닝 전체 평균이 아니다.
+  # 측정값이 부족하거나 40~220 범위를 벗어나면 이 이벤트만 생략한다.
+  # 다른 숫자로 바꿔 읽지 않는다.
+
+  SPLIT_HEART_RATE:
+    type: numeric_template
+    unit: 1bpm
+    reading: hangul_literal
+    rules:
+      - name: split_hr
+        range: { from: 40, to: 220, step: 1 }
+        text: "구간 평균 심박수는 분당 {수_한글}회야."
+        id: "split_hr_bpm_{B}"
+        examples:
+          - { B: 40,  text: "구간 평균 심박수는 분당 사십회야." }
+          - { B: 152, text: "구간 평균 심박수는 분당 백오십이회야." }
+          - { B: 220, text: "구간 평균 심박수는 분당 이백이십회야." }
+
+# ---------- 한글 수사 변환 규칙 ----------
+# 시간(時) 단위 하나를 빼고 전부 한자어 수사를 사용한다.
+# 고유어 수사(하나,둘,셋...)는 native_exception 에 적힌 곳에서만 쓴다.
+hangul_numerals:
+  digits:   { 0: 영, 1: 일, 2: 이, 3: 삼, 4: 사, 5: 오, 6: 육, 7: 칠, 8: 팔, 9: 구 }
+  rules:
+    - "10 -> 십 (일십 아님)"
+    - "11~19 -> 십일, 십이 ... 십구"
+    - "20,30,40 -> 이십, 삼십, 사십"
+    - "21 -> 이십일 / 42 -> 사십이"
+    - "100 -> 백 (일백 아님)"
+    - "200~900 -> 이백, 삼백 ... 구백"
+    - "소수부는 한 자리만: 4.5 -> 사점오"
+    - "초 단위 한 자리 수는 앞에 영을 붙이지 않는다: 3초 -> 삼초 (영삼초 아님)"
+    - "분은 한자어 그대로: 20분 -> 이십분"
+    - "심박수의 '회'는 붙여 쓴다: 152 -> 백오십이회 (백오십이 회 아님)"
+  # 유일한 예외. "일시간"은 한국어에서 쓰지 않으므로 시(時)만 고유어를 쓴다.
+  # 분·초·거리·심박수는 전부 한자어다.
+  native_exception:
+    unit: 시간
+    values: { 1: 한, 2: 두, 3: 세, 4: 네, 5: 다섯, 6: 여섯, 7: 일곱, 8: 여덟, 9: 아홉, 10: 열 }

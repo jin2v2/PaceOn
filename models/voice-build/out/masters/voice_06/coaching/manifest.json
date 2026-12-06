@@ -1,0 +1,122 @@
+{
+  "stage": "master",
+  "voiceId": "voice_06",
+  "tag": "coaching",
+  "speechPolicy": "FULL_UTTERANCE",
+  "master": {
+    "sample_rate": 24000,
+    "channels": 1,
+    "codec": "pcm_s16le",
+    "format": "wav"
+  },
+  "loudness": {
+    "integrated_lufs": -16.0,
+    "true_peak_dbtp": -1.5,
+    "lra_lu": 11.0,
+    "linear": true
+  },
+  "qcThresholds": {
+    "min_duration_sec": 1.0,
+    "max_duration_sec": 6.0,
+    "loudness_tol_lu": 1.0,
+    "true_peak_tol_db": 0.3,
+    "silence_floor_db": -40.0,
+    "probe_max_duration_sec": 12.0,
+    "true_peak_bound_margin_db": 0.2
+  },
+  "tempoFactor": 1.0,
+  "assetCount": 6,
+  "voiceProvenance": {
+    "designModel": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign@5ecdb67327fd37bb2e042aab12ff7391903235d3",
+    "baseModel": "Qwen/Qwen3-TTS-12Hz-1.7B-Base@fd4b254389122332181a7c3db7f27e918eec64e3",
+    "promptLang": "ko",
+    "prompt": "중성적인 어린아이 목소리. 높은 음높이, 약간 느린 말속도. 부드럽고 포근하며 말랑한 음색, 숨이 살짝 섞인 기식음. 은은한 비음이 있는 가까운 울림. 이완된 발성으로 또렷하게 발음.",
+    "sourceCandidate": "ko_012",
+    "embeddingSha256": "5f2d62b0067dc2d0d1565dd840eb926fca6e189c90248953c44bc95c852a2d7c",
+    "referenceSha256": "e5250c26a40a73d949e5870f53e5acefceb2d7f7b605ee4ecda3f80501f568eb",
+    "referenceLine": "medium",
+    "confirmedAt": "2026-09-04T07:03:50+00:00",
+    "sampling": {
+      "do_sample": true,
+      "temperature": 0.7,
+      "top_k": 30,
+      "top_p": 0.9,
+      "repetition_penalty": 1.05,
+      "max_new_tokens": 1024
+    },
+    "synthesizedAt": "2026-09-04T07:19:33+00:00"
+  },
+  "persona": null,
+  "assets": [
+    {
+      "clipId": "001_좋아_다시_목표_범위야_이_리듬을_기억해두자",
+      "text": "좋아, 다시 목표 범위야. 이 리듬을 기억해두자.",
+      "file": "001_좋아_다시_목표_범위야_이_리듬을_기억해두자.wav",
+      "durationSec": 4.012,
+      "loudnessLufs": -17.07,
+      "truePeakDbtp": -1.49,
+      "bytes": 192638,
+      "sha256": "9ebea2c33a17def752dd5e74ce90cfcd3e90919bae777cc29055f4abbefbcc72",
+      "qc": [
+        "트루피크 상한에 걸려 라우드니스 미달 -17.07 LUFS (편차 -1.07 LU, TP -1.49 dBTP). 게인을 더 올리면 TP 상한을 넘는다"
+      ]
+    },
+    {
+      "clipId": "002_페이스가_내려갔어_호흡_맞춰서_천천히_올려보자",
+      "text": "페이스가 내려갔어. 호흡 맞춰서 천천히 올려보자.",
+      "file": "002_페이스가_내려갔어_호흡_맞춰서_천천히_올려보자.wav",
+      "durationSec": 4.112,
+      "loudnessLufs": -16.07,
+      "truePeakDbtp": -1.49,
+      "bytes": 197476,
+      "sha256": "4f3dd01042c8e5cd7cc27722a2957e7dee9c52615569aa7e849c99640f58a429",
+      "qc": []
+    },
+    {
+      "clipId": "003_거의_다_왔어_호흡만_유지하면_충분해",
+      "text": "거의 다 왔어. 호흡만 유지하면 충분해.",
+      "file": "003_거의_다_왔어_호흡만_유지하면_충분해.wav",
+      "durationSec": 3.466,
+      "loudnessLufs": -16.5,
+      "truePeakDbtp": -1.49,
+      "bytes": 166446,
+      "sha256": "45c65f8291e05e2b74d7122e6038aac5399d870093a83f6199596350b380c9bc",
+      "qc": []
+    },
+    {
+      "clipId": "004_오늘_러닝_끝났어_수고했어_결과는_화면에서_확인해보",
+      "text": "오늘 러닝 끝났어. 수고했어, 결과는 화면에서 확인해보자.",
+      "file": "004_오늘_러닝_끝났어_수고했어_결과는_화면에서_확인해보.wav",
+      "durationSec": 4.976,
+      "loudnessLufs": -16.52,
+      "truePeakDbtp": -1.48,
+      "bytes": 238902,
+      "sha256": "4a41a0ec682ae0420c846fc79f1c45beff72704b0dd0ee7dc22776617a5de428",
+      "qc": []
+    },
+    {
+      "clipId": "005_위치_신호가_약해졌어_기록이_잠깐_흔들릴_수_있어",
+      "text": "위치 신호가 약해졌어. 기록이 잠깐 흔들릴 수 있어.",
+      "file": "005_위치_신호가_약해졌어_기록이_잠깐_흔들릴_수_있어.wav",
+      "durationSec": 3.937,
+      "loudnessLufs": -16.39,
+      "truePeakDbtp": -1.49,
+      "bytes": 189036,
+      "sha256": "1d9c1486f6375fe4f8f4c3c68d0d68d824591ffe5504e5f2c7684ddce2af51e7",
+      "qc": []
+    },
+    {
+      "clipId": "006_이렇게_같이_달리는_시간이_좋아",
+      "text": "이렇게 같이 달리는 시간이 좋아.",
+      "file": "006_이렇게_같이_달리는_시간이_좋아.wav",
+      "durationSec": 2.228,
+      "loudnessLufs": -19.42,
+      "truePeakDbtp": -1.5,
+      "bytes": 107002,
+      "sha256": "c5e985605f05f4699fd93f08da90ab039b5eb0b3dbae72047615057c8e506699",
+      "qc": [
+        "트루피크 상한에 걸려 라우드니스 미달 -19.42 LUFS (편차 -3.42 LU, TP -1.50 dBTP). 게인을 더 올리면 TP 상한을 넘는다"
+      ]
+    }
+  ]
+}

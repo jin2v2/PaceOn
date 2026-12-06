@@ -1,0 +1,282 @@
+{
+  "stage": "master",
+  "voiceId": "voice_06",
+  "tag": "pron_check",
+  "speechPolicy": "FULL_UTTERANCE",
+  "master": {
+    "sample_rate": 24000,
+    "channels": 1,
+    "codec": "pcm_s16le",
+    "format": "wav"
+  },
+  "loudness": {
+    "integrated_lufs": -16.0,
+    "true_peak_dbtp": -1.5,
+    "lra_lu": 11.0,
+    "linear": true
+  },
+  "qcThresholds": {
+    "min_duration_sec": 1.0,
+    "max_duration_sec": 6.0,
+    "loudness_tol_lu": 1.0,
+    "true_peak_tol_db": 0.3,
+    "silence_floor_db": -40.0,
+    "probe_max_duration_sec": 12.0,
+    "true_peak_bound_margin_db": 0.2
+  },
+  "tempoFactor": 1.0,
+  "assetCount": 20,
+  "voiceProvenance": {
+    "designModel": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign@5ecdb67327fd37bb2e042aab12ff7391903235d3",
+    "baseModel": "Qwen/Qwen3-TTS-12Hz-1.7B-Base@fd4b254389122332181a7c3db7f27e918eec64e3",
+    "promptLang": "ko",
+    "prompt": "중성적인 어린아이 목소리. 높은 음높이, 약간 느린 말속도. 부드럽고 포근하며 말랑한 음색, 숨이 살짝 섞인 기식음. 은은한 비음이 있는 가까운 울림. 이완된 발성으로 또렷하게 발음.",
+    "sourceCandidate": "ko_012",
+    "embeddingSha256": "5f2d62b0067dc2d0d1565dd840eb926fca6e189c90248953c44bc95c852a2d7c",
+    "referenceSha256": "e5250c26a40a73d949e5870f53e5acefceb2d7f7b605ee4ecda3f80501f568eb",
+    "referenceLine": "medium",
+    "confirmedAt": "2026-09-04T07:03:50+00:00",
+    "sampling": {
+      "do_sample": true,
+      "temperature": 0.7,
+      "top_k": 30,
+      "top_p": 0.9,
+      "repetition_penalty": 1.05,
+      "max_new_tokens": 1024
+    },
+    "synthesizedAt": "2026-09-07T02:08:27+00:00"
+  },
+  "persona": null,
+  "assets": [
+    {
+      "clipId": "001_준비됐어_그럼_천천히_편안하게_출발하자",
+      "text": "준비됐어? 그럼 천천히, 편안하게 출발하자.",
+      "file": "001_준비됐어_그럼_천천히_편안하게_출발하자.wav",
+      "durationSec": 3.583,
+      "loudnessLufs": -16.25,
+      "truePeakDbtp": -1.29,
+      "bytes": 172064,
+      "sha256": "2a7855798c265d8c4a450e5f17f0314bd376858cc8bf9648f5d99c1636dcde78",
+      "qc": []
+    },
+    {
+      "clipId": "002_오케이_여기서_잠깐_멈출까",
+      "text": "오케이. 여기서 잠깐 멈출까?",
+      "file": "002_오케이_여기서_잠깐_멈출까.wav",
+      "durationSec": 3.012,
+      "loudnessLufs": -16.27,
+      "truePeakDbtp": -1.17,
+      "bytes": 144676,
+      "sha256": "83caa44d64f045a4be0d8e302f9b60ed136258f0978aa0566e21d0217386a750",
+      "qc": [
+        "트루피크 초과 -1.17 dBTP"
+      ]
+    },
+    {
+      "clipId": "003_좋아_다시_천천히_가볼까",
+      "text": "좋아. 다시 천천히 가볼까?",
+      "file": "003_좋아_다시_천천히_가볼까.wav",
+      "durationSec": 2.943,
+      "loudnessLufs": -16.09,
+      "truePeakDbtp": -1.27,
+      "bytes": 141324,
+      "sha256": "4d13015ca79b56202257f862afc400a1be947cbb004003204b31d8d43c999926",
+      "qc": []
+    },
+    {
+      "clipId": "004_오늘_러닝은_여기까지야_잘_달렸어_기록을_정리해볼게",
+      "text": "오늘 러닝은 여기까지야. 잘 달렸어. 기록을 정리해볼게.",
+      "file": "004_오늘_러닝은_여기까지야_잘_달렸어_기록을_정리해볼게.wav",
+      "durationSec": 5.777,
+      "loudnessLufs": -16.21,
+      "truePeakDbtp": -1.15,
+      "bytes": 277376,
+      "sha256": "ffa8f5cfb169c5fa3793383ccd2e622601389c5153ba87223c72563406ed1a5b",
+      "qc": [
+        "트루피크 초과 -1.15 dBTP"
+      ]
+    },
+    {
+      "clipId": "005_어라_지금_너무_빠른_것_같아_괜찮아",
+      "text": "어라, 지금 너무 빠른 것 같아. 괜찮아?",
+      "file": "005_어라_지금_너무_빠른_것_같아_괜찮아.wav",
+      "durationSec": 3.844,
+      "loudnessLufs": -16.25,
+      "truePeakDbtp": -1.28,
+      "bytes": 184590,
+      "sha256": "b9e02a7839f91ce9e42b6ad24122a8c75d601d307a0a70d1ef94e941f18fa1ff",
+      "qc": []
+    },
+    {
+      "clipId": "006_조금_천천히_가고_있네_힘들어",
+      "text": "조금 천천히 가고 있네? 힘들어?",
+      "file": "006_조금_천천히_가고_있네_힘들어.wav",
+      "durationSec": 2.703,
+      "loudnessLufs": -16.09,
+      "truePeakDbtp": -1.42,
+      "bytes": 129814,
+      "sha256": "59667edf07428819b7df1f6a2bcbedf12e836f2554b447bb2c102f8100617f49",
+      "qc": []
+    },
+    {
+      "clipId": "007_축하해_오늘의_목표_거리에_도달했어",
+      "text": "축하해! 오늘의 목표 거리에 도달했어.",
+      "file": "007_축하해_오늘의_목표_거리에_도달했어.wav",
+      "durationSec": 3.227,
+      "loudnessLufs": -16.1,
+      "truePeakDbtp": -1.22,
+      "bytes": 154980,
+      "sha256": "fcd35cd093fe7815695550c2d506900d57895266a3a87cfbebce594778ea79a1",
+      "qc": []
+    },
+    {
+      "clipId": "008_한_구간_달렸어_지금처럼_가자",
+      "text": "한 구간 달렸어. 지금처럼 가자.",
+      "file": "008_한_구간_달렸어_지금처럼_가자.wav",
+      "durationSec": 2.64,
+      "loudnessLufs": -16.28,
+      "truePeakDbtp": -1.11,
+      "bytes": 126782,
+      "sha256": "de0273344b079585fec9a9ec72145a8b696d75663dfb4140e9a9d18496345803",
+      "qc": [
+        "트루피크 초과 -1.11 dBTP"
+      ]
+    },
+    {
+      "clipId": "009_일킬로미터_달렸어",
+      "text": "일킬로미터 달렸어.",
+      "file": "009_일킬로미터_달렸어.wav",
+      "durationSec": 1.761,
+      "loudnessLufs": -16.03,
+      "truePeakDbtp": -1.4,
+      "bytes": 84624,
+      "sha256": "254ac84ab39a5f13153bc100c2ae15af34b660f6eb41719dcadd3c6e65ef33cf",
+      "qc": []
+    },
+    {
+      "clipId": "010_사킬로미터_달렸어",
+      "text": "사킬로미터 달렸어.",
+      "file": "010_사킬로미터_달렸어.wav",
+      "durationSec": 1.443,
+      "loudnessLufs": -16.0,
+      "truePeakDbtp": -1.89,
+      "bytes": 69344,
+      "sha256": "cdab77392836dbf34559c7870276f99718f5dde6a0e41ab55d8d3782697b9f8e",
+      "qc": []
+    },
+    {
+      "clipId": "011_십킬로미터_달렸어",
+      "text": "십킬로미터 달렸어.",
+      "file": "011_십킬로미터_달렸어.wav",
+      "durationSec": 1.755,
+      "loudnessLufs": -16.07,
+      "truePeakDbtp": -1.29,
+      "bytes": 84328,
+      "sha256": "e6e8cb76edd2326d2ee900ca4e1ddd995bd43d434478bffd1992c6900113e32b",
+      "qc": []
+    },
+    {
+      "clipId": "012_사십이킬로미터_달렸어",
+      "text": "사십이킬로미터 달렸어.",
+      "file": "012_사십이킬로미터_달렸어.wav",
+      "durationSec": 1.883,
+      "loudnessLufs": -16.15,
+      "truePeakDbtp": -1.39,
+      "bytes": 90456,
+      "sha256": "e4cff97c47956c8d922866d0273ef27309825de5315ce0f327283da49eaa2867",
+      "qc": []
+    },
+    {
+      "clipId": "013_사점오킬로미터_달렸어",
+      "text": "사점오킬로미터 달렸어.",
+      "file": "013_사점오킬로미터_달렸어.wav",
+      "durationSec": 1.934,
+      "loudnessLufs": -16.18,
+      "truePeakDbtp": -1.38,
+      "bytes": 92930,
+      "sha256": "ff822794ab70b6ce84a20559870714b535ab4ab5afaa94718e92c2e24762a08f",
+      "qc": []
+    },
+    {
+      "clipId": "014_이십점칠킬로미터_달렸어",
+      "text": "이십점칠킬로미터 달렸어.",
+      "file": "014_이십점칠킬로미터_달렸어.wav",
+      "durationSec": 2.07,
+      "loudnessLufs": -16.13,
+      "truePeakDbtp": -1.36,
+      "bytes": 99456,
+      "sha256": "04aa610392242b2d8587b3eb605f947b6ac5ff3d2a9e0e6932dc7663d7c8fc20",
+      "qc": []
+    },
+    {
+      "clipId": "015_백미터_달렸어",
+      "text": "백미터 달렸어.",
+      "file": "015_백미터_달렸어.wav",
+      "durationSec": 1.31,
+      "loudnessLufs": -15.97,
+      "truePeakDbtp": -2.69,
+      "bytes": 62954,
+      "sha256": "973f1b8c5e033786fa9f6f04a873e02c9afc63199bdf49aeda3d17c4ae53c60a",
+      "qc": []
+    },
+    {
+      "clipId": "016_팔백미터_달렸어",
+      "text": "팔백미터 달렸어.",
+      "file": "016_팔백미터_달렸어.wav",
+      "durationSec": 1.427,
+      "loudnessLufs": -15.99,
+      "truePeakDbtp": -1.89,
+      "bytes": 68572,
+      "sha256": "a1ec96d79f7fd2111f70a2e32f8450e02f012e6602c671c83d440b58e6b7cb49",
+      "qc": []
+    },
+    {
+      "clipId": "017_방금_페이스는_육분이야_지금처럼_가자",
+      "text": "방금 페이스는 육분이야. 지금처럼 가자.",
+      "file": "017_방금_페이스는_육분이야_지금처럼_가자.wav",
+      "durationSec": 3.668,
+      "loudnessLufs": -16.16,
+      "truePeakDbtp": -1.19,
+      "bytes": 176126,
+      "sha256": "1e891c9fd131d5fe535ca55d0a897753e60fc5053f36a9d84859ccd07b6786d2",
+      "qc": [
+        "트루피크 초과 -1.19 dBTP"
+      ]
+    },
+    {
+      "clipId": "018_방금_페이스는_육분_십초야_지금처럼_가자",
+      "text": "방금 페이스는 육분 십초야. 지금처럼 가자.",
+      "file": "018_방금_페이스는_육분_십초야_지금처럼_가자.wav",
+      "durationSec": 3.739,
+      "loudnessLufs": -16.24,
+      "truePeakDbtp": -1.12,
+      "bytes": 179536,
+      "sha256": "3fe0947b5bbd0bc81366494757428ff0ab553a257e84b61428cb97b5a4b568ba",
+      "qc": [
+        "트루피크 초과 -1.12 dBTP"
+      ]
+    },
+    {
+      "clipId": "019_방금_페이스는_오분_삼초야_지금처럼_가자",
+      "text": "방금 페이스는 오분 삼초야. 지금처럼 가자.",
+      "file": "019_방금_페이스는_오분_삼초야_지금처럼_가자.wav",
+      "durationSec": 3.327,
+      "loudnessLufs": -16.04,
+      "truePeakDbtp": -1.21,
+      "bytes": 159776,
+      "sha256": "958e0e7fd006230d2f4ca256dcea1d7a2c96fe5b3163dc2ac8bc5636f69de199",
+      "qc": []
+    },
+    {
+      "clipId": "020_방금_페이스는_십일분_오십구초야_지금처럼_가자",
+      "text": "방금 페이스는 십일분 오십구초야. 지금처럼 가자.",
+      "file": "020_방금_페이스는_십일분_오십구초야_지금처럼_가자.wav",
+      "durationSec": 3.96,
+      "loudnessLufs": -16.15,
+      "truePeakDbtp": -1.31,
+      "bytes": 190178,
+      "sha256": "b4278bae3aee6ae709fb4cfcb53bb480852124f5f26f61d9ae3bd725af3697f1",
+      "qc": []
+    }
+  ]
+}

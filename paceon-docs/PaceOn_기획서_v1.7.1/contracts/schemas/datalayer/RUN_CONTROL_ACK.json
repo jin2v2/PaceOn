@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paceon.example/schemas/datalayer/RUN_CONTROL_ACK.json",
+  "title": "RUN_CONTROL_ACK",
+  "x-source": "기획서 02·model-integration-contract.md; ai2 원문 schema 대조 전",
+  "x-path": "/paceon/v3/run_control_ack",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "schemaVersion",
+    "sessionId",
+    "commandId",
+    "status"
+  ],
+  "properties": {
+    "type": {
+      "const": "RUN_CONTROL_ACK"
+    },
+    "schemaVersion": {
+      "const": 3
+    },
+    "sessionId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "commandId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "status": {
+      "enum": [
+        "APPLIED",
+        "DUPLICATE",
+        "REJECTED"
+      ]
+    }
+  }
+}

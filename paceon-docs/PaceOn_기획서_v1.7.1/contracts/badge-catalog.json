@@ -1,0 +1,300 @@
+{
+  "badgeCatalogVersion": "2",
+  "badges": [
+    {
+      "badgeCode": "FIRST_RUN",
+      "category": "ONBOARDING",
+      "name": "첫 유효 러닝",
+      "criteriaType": "FIRST_RUN",
+      "targetValue": 1,
+      "unit": "RUNS",
+      "criteriaParams": {},
+      "isRepeatable": false,
+      "sortOrder": 1
+    },
+    {
+      "badgeCode": "ONBOARDING_COMPLETE",
+      "category": "ONBOARDING",
+      "name": "러너 상태 초기화 완료",
+      "criteriaType": "STATE_INITIALIZED",
+      "targetValue": 1,
+      "unit": "ACHIEVEMENTS",
+      "criteriaParams": {},
+      "isRepeatable": false,
+      "sortOrder": 2
+    },
+    {
+      "badgeCode": "FIRST_RECOMMENDED_RUN",
+      "category": "ONBOARDING",
+      "name": "첫 처방 러닝 완료",
+      "criteriaType": "FIRST_PRESCRIBED_RUN",
+      "targetValue": 1,
+      "unit": "RUNS",
+      "criteriaParams": {},
+      "isRepeatable": false,
+      "sortOrder": 3
+    },
+    {
+      "badgeCode": "DISTANCE_10",
+      "category": "CUMULATIVE_DISTANCE",
+      "name": "누적 10km",
+      "criteriaType": "CUMULATIVE_DISTANCE",
+      "targetValue": 10000,
+      "unit": "METERS",
+      "criteriaParams": {},
+      "isRepeatable": false,
+      "sortOrder": 4
+    },
+    {
+      "badgeCode": "DISTANCE_50",
+      "category": "CUMULATIVE_DISTANCE",
+      "name": "누적 50km",
+      "criteriaType": "CUMULATIVE_DISTANCE",
+      "targetValue": 50000,
+      "unit": "METERS",
+      "criteriaParams": {},
+      "isRepeatable": false,
+      "sortOrder": 5
+    },
+    {
+      "badgeCode": "DISTANCE_100",
+      "category": "CUMULATIVE_DISTANCE",
+      "name": "누적 100km",
+      "criteriaType": "CUMULATIVE_DISTANCE",
+      "targetValue": 100000,
+      "unit": "METERS",
+      "criteriaParams": {},
+      "isRepeatable": false,
+      "sortOrder": 6
+    },
+    {
+      "badgeCode": "DISTANCE_300",
+      "category": "CUMULATIVE_DISTANCE",
+      "name": "누적 300km",
+      "criteriaType": "CUMULATIVE_DISTANCE",
+      "targetValue": 300000,
+      "unit": "METERS",
+      "criteriaParams": {},
+      "isRepeatable": false,
+      "sortOrder": 7
+    },
+    {
+      "badgeCode": "DISTANCE_500",
+      "category": "CUMULATIVE_DISTANCE",
+      "name": "누적 500km",
+      "criteriaType": "CUMULATIVE_DISTANCE",
+      "targetValue": 500000,
+      "unit": "METERS",
+      "criteriaParams": {},
+      "isRepeatable": false,
+      "sortOrder": 8
+    },
+    {
+      "badgeCode": "DISTANCE_1000",
+      "category": "CUMULATIVE_DISTANCE",
+      "name": "누적 1000km",
+      "criteriaType": "CUMULATIVE_DISTANCE",
+      "targetValue": 1000000,
+      "unit": "METERS",
+      "criteriaParams": {},
+      "isRepeatable": false,
+      "sortOrder": 9
+    },
+    {
+      "badgeCode": "LONG_RUN_5K",
+      "category": "SINGLE_RUN_DISTANCE",
+      "name": "한 번에 5km",
+      "criteriaType": "SINGLE_RUN_DISTANCE",
+      "targetValue": 5000,
+      "unit": "METERS",
+      "criteriaParams": {},
+      "isRepeatable": false,
+      "sortOrder": 10
+    },
+    {
+      "badgeCode": "LONG_RUN_10K",
+      "category": "SINGLE_RUN_DISTANCE",
+      "name": "한 번에 10km",
+      "criteriaType": "SINGLE_RUN_DISTANCE",
+      "targetValue": 10000,
+      "unit": "METERS",
+      "criteriaParams": {},
+      "isRepeatable": false,
+      "sortOrder": 11
+    },
+    {
+      "badgeCode": "LONG_RUN_HALF",
+      "category": "SINGLE_RUN_DISTANCE",
+      "name": "한 번에 21.1km",
+      "criteriaType": "SINGLE_RUN_DISTANCE",
+      "targetValue": 21100,
+      "unit": "METERS",
+      "criteriaParams": {},
+      "isRepeatable": false,
+      "sortOrder": 12
+    },
+    {
+      "badgeCode": "STREAK_3DAY",
+      "category": "HABIT",
+      "name": "3일의 러닝 기록",
+      "criteriaType": "STREAK_DAYS",
+      "targetValue": 3,
+      "unit": "DAYS",
+      "criteriaParams": {},
+      "isRepeatable": false,
+      "sortOrder": 13
+    },
+    {
+      "badgeCode": "STREAK_7DAY",
+      "category": "HABIT",
+      "name": "7일의 러닝 기록",
+      "criteriaType": "STREAK_DAYS",
+      "targetValue": 7,
+      "unit": "DAYS",
+      "criteriaParams": {},
+      "isRepeatable": false,
+      "sortOrder": 14
+    },
+    {
+      "badgeCode": "HABIT_4WEEK",
+      "category": "HABIT",
+      "name": "4주 러닝 습관",
+      "criteriaType": "HABIT_WEEKS",
+      "targetValue": 4,
+      "unit": "WEEKS",
+      "criteriaParams": {
+        "minimumRunsPerWeek": 2
+      },
+      "isRepeatable": false,
+      "sortOrder": 15
+    },
+    {
+      "badgeCode": "EARLY_BIRD",
+      "category": "TIME_OF_DAY",
+      "name": "아침 러닝 5회",
+      "criteriaType": "TIME_WINDOW_COUNT",
+      "targetValue": 5,
+      "unit": "RUNS",
+      "criteriaParams": {
+        "startHour": 5,
+        "endHour": 7
+      },
+      "isRepeatable": false,
+      "sortOrder": 16
+    },
+    {
+      "badgeCode": "NIGHT_RUNNER",
+      "category": "TIME_OF_DAY",
+      "name": "밤 러닝 5회",
+      "criteriaType": "TIME_WINDOW_COUNT",
+      "targetValue": 5,
+      "unit": "RUNS",
+      "criteriaParams": {
+        "startHour": 21,
+        "endHour": 24
+      },
+      "isRepeatable": false,
+      "sortOrder": 17
+    },
+    {
+      "badgeCode": "TIER_REACHED_2",
+      "category": "WEEKLY_RANKING",
+      "name": "티어 2 도달",
+      "criteriaType": "TIER_MILESTONE",
+      "targetValue": 2,
+      "unit": "TIER",
+      "criteriaParams": {},
+      "isRepeatable": false,
+      "sortOrder": 18
+    },
+    {
+      "badgeCode": "TIER_REACHED_3",
+      "category": "WEEKLY_RANKING",
+      "name": "티어 3 도달",
+      "criteriaType": "TIER_MILESTONE",
+      "targetValue": 3,
+      "unit": "TIER",
+      "criteriaParams": {},
+      "isRepeatable": false,
+      "sortOrder": 19
+    },
+    {
+      "badgeCode": "TIER_REACHED_4",
+      "category": "WEEKLY_RANKING",
+      "name": "티어 4 도달",
+      "criteriaType": "TIER_MILESTONE",
+      "targetValue": 4,
+      "unit": "TIER",
+      "criteriaParams": {},
+      "isRepeatable": false,
+      "sortOrder": 20
+    },
+    {
+      "badgeCode": "TIER_REACHED_5",
+      "category": "WEEKLY_RANKING",
+      "name": "티어 5 도달",
+      "criteriaType": "TIER_MILESTONE",
+      "targetValue": 5,
+      "unit": "TIER",
+      "criteriaParams": {},
+      "isRepeatable": false,
+      "sortOrder": 21
+    },
+    {
+      "badgeCode": "WEEKLY_RANK_1ST_DISTANCE",
+      "category": "WEEKLY_RANKING",
+      "name": "내 티어 주간 거리 1위",
+      "criteriaType": "WEEKLY_RANK_POSITION",
+      "targetValue": 1,
+      "unit": "ACHIEVEMENTS",
+      "criteriaParams": {
+        "metric": "DISTANCE",
+        "maxRank": 1
+      },
+      "isRepeatable": false,
+      "sortOrder": 22
+    },
+    {
+      "badgeCode": "WEEKLY_RANK_1ST_PACE",
+      "category": "WEEKLY_RANKING",
+      "name": "내 티어 주간 페이스 1위",
+      "criteriaType": "WEEKLY_RANK_POSITION",
+      "targetValue": 1,
+      "unit": "ACHIEVEMENTS",
+      "criteriaParams": {
+        "metric": "PACE",
+        "maxRank": 1
+      },
+      "isRepeatable": false,
+      "sortOrder": 23
+    },
+    {
+      "badgeCode": "WEEKLY_RANK_TOP10_DISTANCE",
+      "category": "WEEKLY_RANKING",
+      "name": "내 티어 주간 거리 10위 이내",
+      "criteriaType": "WEEKLY_RANK_POSITION",
+      "targetValue": 1,
+      "unit": "ACHIEVEMENTS",
+      "criteriaParams": {
+        "metric": "DISTANCE",
+        "maxRank": 10
+      },
+      "isRepeatable": false,
+      "sortOrder": 24
+    },
+    {
+      "badgeCode": "WEEKLY_RANK_TOP10_PACE",
+      "category": "WEEKLY_RANKING",
+      "name": "내 티어 주간 페이스 10위 이내",
+      "criteriaType": "WEEKLY_RANK_POSITION",
+      "targetValue": 1,
+      "unit": "ACHIEVEMENTS",
+      "criteriaParams": {
+        "metric": "PACE",
+        "maxRank": 10
+      },
+      "isRepeatable": false,
+      "sortOrder": 25
+    }
+  ]
+}

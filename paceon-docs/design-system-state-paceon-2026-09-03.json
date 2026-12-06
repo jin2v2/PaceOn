@@ -1,0 +1,39 @@
+{
+  "runId": "paceon-figma-2026-09-03",
+  "fileKey": "PPDPcXCvDfaSkR6IeRIftU",
+  "phase": "phase2",
+  "step": "P2.a",
+  "entities": {
+    "collections": {
+      "colorPrimitives": "VariableCollectionId:218:2",
+      "color": "VariableCollectionId:218:3",
+      "spacing": "VariableCollectionId:218:4",
+      "radius": "VariableCollectionId:218:5",
+      "dimensions": "VariableCollectionId:218:6",
+      "motion": "VariableCollectionId:325:32"
+    },
+    "variables": {},
+    "pages": {
+      "exploration": "328:8",
+      "foundations": "328:9",
+      "components": "328:10",
+      "patterns": "328:11",
+      "candidateComparison": "328:12",
+      "finalMvpScreens": "328:13",
+      "prototype": "328:14",
+      "developerHandoff": "328:15",
+      "foundationsLegacy": "230:3",
+      "componentsLegacy": "230:4",
+      "patternsLegacy": "230:5",
+      "coreScreensLegacy": "230:6"
+    },
+    "components": {}
+  },
+  "pendingValidations": [
+    "phase1:foundations-screenshot"
+  ],
+  "completedSteps": [
+    "phase0",
+    "phase1"
+  ]
+}

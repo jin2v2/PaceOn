@@ -1,0 +1,15 @@
+# Gradle and build output
+.gradle/
+**/build/
+out/
+
+# IDE files
+*.iml
+.idea/
+
+# Local environment and secret files
+.env
+.env.*
+!.env.example
+
+api-app/src/main/resources/application-local.yml

@@ -1,0 +1,51 @@
+{
+  "type": "RUN_METRICS_BATCH",
+  "schemaVersion": 2,
+  "batchId": "22222222-2222-4222-8222-222222222222",
+  "clientRunId": "11111111-1111-4111-8111-111111111111",
+  "sequenceStart": 1,
+  "sequenceEnd": 4,
+  "sampleCount": 4,
+  "samples": [
+    {
+      "seq": 1,
+      "capturedAt": "2026-09-15T00:00:00.000Z",
+      "heartRate": {"value": 120, "sampledAt": "2026-09-15T00:00:00.000Z", "measurementStatus": "VALID", "provider": "HEALTH_SERVICES", "providerStatus": null},
+      "pace": {"secondsPerKm": 400.0, "sampledAt": "2026-09-15T00:00:00.000Z"},
+      "speed": {"metersPerSecond": 2.5, "sampledAt": "2026-09-15T00:00:00.000Z"},
+      "distance": {"meters": 0.0, "calculatedAt": "2026-09-15T00:00:00.000Z"},
+      "location": {"latitude": 0.0, "longitude": 0.0, "altitudeMeters": null, "bearingDegrees": 0.0, "horizontalAccuracyMeters": 5.0, "verticalAccuracyMeters": null, "sampledAt": "2026-09-15T00:00:00.000Z"},
+      "state": "ACTIVE"
+    },
+    {
+      "seq": 2,
+      "capturedAt": "2026-09-15T00:00:01.000Z",
+      "heartRate": {"value": 122, "sampledAt": "2026-09-15T00:00:01.000Z", "measurementStatus": "VALID", "provider": "HEALTH_SERVICES", "providerStatus": null},
+      "pace": {"secondsPerKm": 400.0, "sampledAt": "2026-09-15T00:00:01.000Z"},
+      "speed": {"metersPerSecond": 2.5, "sampledAt": "2026-09-15T00:00:01.000Z"},
+      "distance": {"meters": 2.5, "calculatedAt": "2026-09-15T00:00:01.000Z"},
+      "location": null,
+      "state": "ACTIVE"
+    },
+    {
+      "seq": 3,
+      "capturedAt": "2026-09-15T00:00:02.000Z",
+      "heartRate": null,
+      "pace": {"secondsPerKm": 400.0, "sampledAt": "2026-09-15T00:00:02.000Z"},
+      "speed": {"metersPerSecond": 2.5, "sampledAt": "2026-09-15T00:00:02.000Z"},
+      "distance": {"meters": 5.0, "calculatedAt": "2026-09-15T00:00:02.000Z"},
+      "location": null,
+      "state": "ACTIVE"
+    },
+    {
+      "seq": 4,
+      "capturedAt": "2026-09-15T00:00:03.000Z",
+      "heartRate": null,
+      "pace": null,
+      "speed": null,
+      "distance": {"meters": 7.5, "calculatedAt": "2026-09-15T00:00:03.000Z"},
+      "location": null,
+      "state": "ENDING"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "sample": "05-first-run",
+  "model": "gpt-5-mini",
+  "prompt_version": "v0.1",
+  "attempts": [
+    {
+      "n": 1,
+      "violations": [],
+      "output": {
+        "headline": "템포 세트를 계획대로 소화했어요",
+        "sections": {
+          "today": "판정은 계획대로였어요. 총 5.2 km를 30분 동안 달렸고 평균 페이스는 5:47/km, 평균 심박은 162로 기록되었어요. 전반·후반 심박 변화는 0.1%로 거의 차이가 없었고 주관적 운동강도는 RPE 5였어요.",
+          "character": "이번 러닝의 특징은 페이스 배분과 템포 구간의 안정성이에요. 준비와 마무리는 6:43/km에 가깝게 유지했고 템포 구간은 계획한 5:05/km에 가깝게 안정적으로 이어졌어요. 분할 기록을 보면 템포 구간에서 분당 페이스가 지속적으로 5:05/km 부근을 유지했고 심박은 템포 구간 초반 165에서 최고 176까지 올라 비교적 높은 상태가 이어졌어요. 전반은 6:01/km, 후반은 5:44/km로 후반이 더 빨라지는 흐름이었고 이런 구성으로 세트를 마무리했어요."
+        },
+        "suggestion_action": "오늘은 보통 강도로 40분만 뛰어볼까요?"
+      }
+    }
+  ],
+  "attempt": 1,
+  "usage": {
+    "prompt_tokens": 3796,
+    "completion_tokens": 3748,
+    "total_tokens": 7544,
+    "prompt_tokens_details": {
+      "cached_tokens": 1792,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 3456,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "output": {
+    "headline": "템포 세트를 계획대로 소화했어요",
+    "sections": {
+      "today": "판정은 계획대로였어요. 총 5.2 km를 30분 동안 달렸고 평균 페이스는 5:47/km, 평균 심박은 162로 기록되었어요. 전반·후반 심박 변화는 0.1%로 거의 차이가 없었고 주관적 운동강도는 RPE 5였어요.",
+      "character": "이번 러닝의 특징은 페이스 배분과 템포 구간의 안정성이에요. 준비와 마무리는 6:43/km에 가깝게 유지했고 템포 구간은 계획한 5:05/km에 가깝게 안정적으로 이어졌어요. 분할 기록을 보면 템포 구간에서 분당 페이스가 지속적으로 5:05/km 부근을 유지했고 심박은 템포 구간 초반 165에서 최고 176까지 올라 비교적 높은 상태가 이어졌어요. 전반은 6:01/km, 후반은 5:44/km로 후반이 더 빨라지는 흐름이었고 이런 구성으로 세트를 마무리했어요."
+    },
+    "suggestion_action": "오늘은 보통 강도로 40분만 뛰어볼까요?"
+  },
+  "violations": [],
+  "elapsed_s": 39.4,
+  "chars": 417,
+  "passed": true
+}

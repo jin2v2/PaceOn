@@ -1,0 +1,137 @@
+{
+  "locale": "ko-KR",
+  "assets": [
+    {
+      "category": "phone",
+      "order": 1,
+      "file": "phone/01-home.png",
+      "width": 1080,
+      "height": 1920,
+      "mode": "RGB",
+      "alt_text": "PaceOn 홈에서 오늘의 목표 거리 4.8km와 목표 페이스 6분 15초, 이번 주 러닝 12.4km를 확인하는 화면",
+      "bytes": 192661,
+      "max_bytes": 8000000,
+      "sha256": "5ad69748b7ecb8dc061676157eca8380805fdb0e603fdf3e00263fac12be658a"
+    },
+    {
+      "category": "phone",
+      "order": 2,
+      "file": "phone/02-plan.png",
+      "width": 1080,
+      "height": 1920,
+      "mode": "RGB",
+      "alt_text": "30분 목표 러닝의 준비 운동, 편안한 달리기, 마무리 운동과 각 구간의 목표 페이스 및 심박을 보여주는 화면",
+      "bytes": 210106,
+      "max_bytes": 8000000,
+      "sha256": "65f9f2381c65c56f9db92904f513bd09cc72bd08395202d1895d763f5b5cbfd7"
+    },
+    {
+      "category": "phone",
+      "order": 3,
+      "file": "phone/03-live.png",
+      "width": 1080,
+      "height": 1920,
+      "mode": "RGB",
+      "alt_text": "토끼 캐릭터와 함께 달리며 거리 1.23km, 시간 7분 45초, 페이스 6분 15초, 심박 148bpm을 확인하는 화면",
+      "bytes": 161230,
+      "max_bytes": 8000000,
+      "sha256": "2c732d15e4c1f4d270a761798ff28b13c81b47c05b4827b6eb98e6c885be045b"
+    },
+    {
+      "category": "phone",
+      "order": 4,
+      "file": "phone/04-record.png",
+      "width": 1080,
+      "height": 1920,
+      "mode": "RGB",
+      "alt_text": "4.8km를 30분 동안 달린 기록과 평균 페이스 6분 15초, 평균 심박 148bpm, 페이스 및 심박 그래프를 보여주는 화면",
+      "bytes": 217446,
+      "max_bytes": 8000000,
+      "sha256": "0e91c81a19bebbb848f24ad535267552cd99c8a13ed3832154b37dc76ac405da"
+    },
+    {
+      "category": "phone",
+      "order": 5,
+      "file": "phone/05-analysis.png",
+      "width": 1080,
+      "height": 1920,
+      "mode": "RGB",
+      "alt_text": "계획대로 달린 러닝의 컨디션과 준비 러닝, 편안한 러닝, 마무리 러닝별 목표 대비 실제 페이스를 비교하는 화면",
+      "bytes": 187567,
+      "max_bytes": 8000000,
+      "sha256": "4ca57357fc185d3916706addd537efe42b007cf7b623c25f9ea11e1a91da2b72"
+    },
+    {
+      "category": "phone",
+      "order": 6,
+      "file": "phone/06-ranking.png",
+      "width": 1080,
+      "height": 1920,
+      "mode": "RGB",
+      "alt_text": "같은 티어 러너들의 주간 누적 거리 랭킹과 이번 주 12.4km를 달린 나의 순위를 보여주는 화면",
+      "bytes": 178254,
+      "max_bytes": 8000000,
+      "sha256": "9f600289d48d3f56c0d52fcda2283495605d58b750f6e588c8d8a6e123ae8d76"
+    },
+    {
+      "category": "watch",
+      "order": 1,
+      "file": "watch/01-character.png",
+      "width": 450,
+      "height": 450,
+      "mode": "RGB",
+      "alt_text": "Wear OS에서 달리는 토끼 캐릭터와 일시정지 버튼을 보여주는 러닝 화면",
+      "bytes": 32349,
+      "max_bytes": 8000000,
+      "sha256": "b019dde58446453858518aa3421f76d6eec0d8ea930ebf969e0423b7f9e67e3f"
+    },
+    {
+      "category": "watch",
+      "order": 2,
+      "file": "watch/02-heart-rate.png",
+      "width": 450,
+      "height": 450,
+      "mode": "RGB",
+      "alt_text": "Wear OS에서 러닝 중 심박수 148bpm을 확인하는 화면",
+      "bytes": 25264,
+      "max_bytes": 8000000,
+      "sha256": "e33f6ec9b9b22c7fab6b32fc56512be1e1a38867736b65e6d7fd3e73193e8a04"
+    },
+    {
+      "category": "watch",
+      "order": 3,
+      "file": "watch/03-distance.png",
+      "width": 450,
+      "height": 450,
+      "mode": "RGB",
+      "alt_text": "Wear OS에서 러닝 중 달린 거리 1.23km를 확인하는 화면",
+      "bytes": 24749,
+      "max_bytes": 8000000,
+      "sha256": "00698911ce779a618baa75ab2cbc4ffb90d9a176b692321511f3828d19d0d0e5"
+    },
+    {
+      "category": "watch",
+      "order": 4,
+      "file": "watch/04-pace.png",
+      "width": 450,
+      "height": 450,
+      "mode": "RGB",
+      "alt_text": "Wear OS에서 러닝 중 현재 페이스 6분 15초를 확인하는 화면",
+      "bytes": 26069,
+      "max_bytes": 8000000,
+      "sha256": "9bfe7b90f06a0f14318acdeae7d10197729a980ea8533f6c825285d2619ce5cb"
+    },
+    {
+      "category": "banner",
+      "order": 1,
+      "file": "banner/feature-graphic.png",
+      "width": 1024,
+      "height": 500,
+      "mode": "RGB",
+      "alt_text": "연보라색 배경에서 달리는 토끼 캐릭터와 함께 러닝의 시작을 내 페이스로라는 PaceOn의 메시지를 보여주는 배너",
+      "bytes": 80910,
+      "max_bytes": 15000000,
+      "sha256": "500350f739ecbc5e37f2e1e7de6dee8973b5aa1d5ab42c2a1cc7d0e04948c4b8"
+    }
+  ]
+}

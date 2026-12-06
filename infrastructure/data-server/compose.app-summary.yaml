@@ -1,0 +1,64 @@
+# Current v2 summary overlay on compose.infra.yaml only.
+# No legacy raw workers, PostgreSQL, or v1 service definitions are required.
+services:
+  app-summary-topic-init:
+    image: apache/kafka:3.9.1
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint: ["/opt/kafka/bin/kafka-topics.sh"]
+    command: ["--bootstrap-server", "kafka:9092", "--create", "--if-not-exists", "--topic", "dev.run.summary.v2", "--partitions", "3", "--replication-factor", "1"]
+  app-summary-sink:
+    build:
+      context: ../..
+      dockerfile: infrastructure/data-server/docker/Dockerfile.summary
+      target: runtime
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SUMMARY_TOPIC: dev.run.summary.v2
+      SUMMARY_GROUP: paceon-summary-v2
+      SUMMARY_VERSION: "2"
+      WEBHDFS_URL: http://namenode:9870
+      SUMMARY_HDFS_ROOT: /paceon/app-summary-v2
+    command: ["consume"]
+    depends_on:
+      app-summary-topic-init:
+        condition: service_completed_successfully
+      datanode:
+        condition: service_healthy
+    restart: on-failure
+    stop_grace_period: 30s
+  app-summary-weekly:
+    profiles: ["batch"]
+    image: paceon-summary-spark:local
+    build:
+      context: ../..
+      dockerfile: infrastructure/data-server/docker/Dockerfile.summary
+      target: spark
+    environment:
+      WEBHDFS_URL: http://namenode:9870
+      HDFS_URI: hdfs://namenode:9000
+      SUMMARY_HDFS_ROOT: /paceon/app-summary-v2
+      SUMMARY_VERSION: "2"
+    depends_on:
+      datanode:
+        condition: service_healthy
+  app-summary-smoke:
+    profiles: ["test"]
+    image: paceon-summary-spark:local
+    build:
+      context: ../..
+      dockerfile: infrastructure/data-server/docker/Dockerfile.summary
+      target: spark
+    entrypoint: ["python", "/checks/integration/smoke.py"]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SUMMARY_TOPIC: dev.run.summary.v2
+      SUMMARY_VERSION: "2"
+      WEBHDFS_URL: http://namenode:9870
+      SUMMARY_HDFS_ROOT: /paceon/app-summary-v2
+    volumes:
+      - ../../data/pipeline-tests:/checks:ro
+    depends_on:
+      app-summary-sink:
+        condition: service_started

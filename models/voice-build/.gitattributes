@@ -1,0 +1,14 @@
+# core.autocrlf=true 환경에서 오디오·임베딩이 텍스트로 오인되어 변환되는 것을
+# 막는다. 확정 음색(speaker_embedding.npy)은 합성이 확률적이라 재생성이 불가능해
+# 한 번 손상되면 971개를 다시 굽고 다시 검수해야 한다.
+*.npy   binary
+*.wav   binary
+*.opus  binary
+*.m4a   binary
+
+# 텍스트 산출물은 LF 로 고정한다. manifest 의 sha256 은 파일 내용에 대한 것이라
+# 줄바꿈이 플랫폼마다 달라지면 checksum 검증이 흔들린다.
+*.json  text eol=lf
+*.yaml  text eol=lf
+*.py    text eol=lf
+*.md    text eol=lf

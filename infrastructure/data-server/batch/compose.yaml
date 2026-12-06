@@ -1,0 +1,39 @@
+# 서버2 주간 집계 배치. 상시 실행하지 않고 필요할 때만 돌린다.
+# 환경별 env 파일을 그대로 재사용하므로 batch 전용 env 파일은 없다.
+#
+#   운영: docker compose --env-file /etc/paceon/data-server/prod.env --profile batch run --rm weekly
+#   개발: docker compose --env-file /etc/paceon/data-server/dev.env  --profile batch run --rm weekly
+#
+# 입력 스냅샷만 확인하려면 `run --rm weekly --plan-only` 또는 `--status` 를 쓴다.
+name: paceon-data-batch
+
+services:
+  weekly:
+    profiles: ["batch"]
+    image: "${PACEON_SPARK_IMAGE:?PACEON_SPARK_IMAGE is required}"
+    pull_policy: missing
+    networks:
+      - paceon-data-net
+    environment:
+      WEBHDFS_URL: http://namenode:9870
+      HDFS_URI: hdfs://namenode:9000
+      SUMMARY_HDFS_ROOT: "${SUMMARY_HDFS_ROOT:?SUMMARY_HDFS_ROOT is required}"
+      SUMMARY_VERSION: "2"
+      # WebHDFS 경로용. sink 와 같은 사용자여야 자기 환경 경로를 읽고 쓴다.
+      HDFS_USER: "${HDFS_USER:?HDFS_USER is required}"
+      # Spark 의 네이티브 HDFS 클라이언트용. 이미지 기본값이 hadoop(슈퍼유저)이라
+      # 덮어쓰지 않으면 집계 출력이 환경 권한을 우회한다.
+      HADOOP_USER_NAME: "${HDFS_USER:?HDFS_USER is required}"
+    # Spark 배치가 서버2 메모리 피크를 만든다. 상시 서비스와 겹치지 않게 상한을 둔다.
+    mem_limit: "${SPARK_MEM_LIMIT:-3g}"
+    cpus: "${SPARK_CPUS:-2}"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  paceon-data-net:
+    name: paceon-data-net
+    external: true

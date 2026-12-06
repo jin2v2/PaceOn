@@ -1,0 +1,47 @@
+{
+  "sample": "06-second-run",
+  "model": "gpt-5.4-mini",
+  "prompt_version": "v0.1",
+  "attempts": [
+    {
+      "n": 1,
+      "violations": [],
+      "output": {
+        "headline": "템포를 계획대로 채운 러닝이에요",
+        "sections": {
+          "today": "오늘은 목표 러닝을 계획대로 마쳤어요. 준비와 마무리 구간은 안정적으로 이어졌고, 템포 구간에서 흐름이 확실히 살아났어요. 다만 템포 구간은 계획보다 빠르게 들어가서, 전체적으로는 정해진 틀 안에서 조금 더 강하게 달린 날로 보여요.",
+          "character": "초반 8분은 6:43/km로 맞춰서 몸을 풀었고, 템포 구간에 들어서면서 4:48/km 흐름이 길게 이어졌어요. 중간에는 4:49/km까지 비슷한 속도가 유지돼서 구간의 리듬이 크게 흔들리지 않았어요. 마지막 마무리 구간은 다시 6:43/km로 돌아오며 정리됐고, 처음과 끝이 같은 페이스로 맞물린 점이 또렷해요. 전반부보다 후반부가 더 빠른 흐름이라, 러닝의 중심이 템포 구간에 분명히 실렸어요."
+        },
+        "suggestion_action": "오늘은 보통 강도로 40분만 뛰어볼까요?"
+      }
+    }
+  ],
+  "attempt": 1,
+  "usage": {
+    "prompt_tokens": 3803,
+    "completion_tokens": 277,
+    "total_tokens": 4080,
+    "prompt_tokens_details": {
+      "cached_tokens": 3328,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "output": {
+    "headline": "템포를 계획대로 채운 러닝이에요",
+    "sections": {
+      "today": "오늘은 목표 러닝을 계획대로 마쳤어요. 준비와 마무리 구간은 안정적으로 이어졌고, 템포 구간에서 흐름이 확실히 살아났어요. 다만 템포 구간은 계획보다 빠르게 들어가서, 전체적으로는 정해진 틀 안에서 조금 더 강하게 달린 날로 보여요.",
+      "character": "초반 8분은 6:43/km로 맞춰서 몸을 풀었고, 템포 구간에 들어서면서 4:48/km 흐름이 길게 이어졌어요. 중간에는 4:49/km까지 비슷한 속도가 유지돼서 구간의 리듬이 크게 흔들리지 않았어요. 마지막 마무리 구간은 다시 6:43/km로 돌아오며 정리됐고, 처음과 끝이 같은 페이스로 맞물린 점이 또렷해요. 전반부보다 후반부가 더 빠른 흐름이라, 러닝의 중심이 템포 구간에 분명히 실렸어요."
+    },
+    "suggestion_action": "오늘은 보통 강도로 40분만 뛰어볼까요?"
+  },
+  "violations": [],
+  "elapsed_s": 1.9,
+  "chars": 391,
+  "passed": true
+}

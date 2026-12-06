@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paceon.example/schemas/datalayer/RUN_METRICS_BATCH.json",
+  "title": "RUN_METRICS_BATCH",
+  "x-source": "기획서 02·model-integration-contract.md; ai2 원문 schema 대조 전",
+  "x-path": "/paceon/v3/run_metrics_batch",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "schemaVersion",
+    "sessionId",
+    "batchId",
+    "capturedAt",
+    "messages"
+  ],
+  "properties": {
+    "type": {
+      "const": "RUN_METRICS_BATCH"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "sessionId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "batchId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "capturedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "messages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sessionId",
+          "sequence",
+          "sentAt",
+          "state"
+        ],
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sentAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "PREPARING",
+              "USER_STARTING",
+              "ACTIVE",
+              "USER_PAUSING",
+              "USER_PAUSED",
+              "USER_RESUMING",
+              "AUTO_PAUSING",
+              "AUTO_PAUSED",
+              "AUTO_RESUMING",
+              "ENDING",
+              "ENDED"
+            ]
+          },
+          "heartRate": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "sampledAt"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "sampledAt": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "status": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pace": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "secondsPerKm",
+                  "sampledAt"
+                ],
+                "properties": {
+                  "secondsPerKm": {
+                    "type": "number"
+                  },
+                  "sampledAt": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "speed": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "metersPerSecond",
+                  "sampledAt"
+                ],
+                "properties": {
+                  "metersPerSecond": {
+                    "type": "number"
+                  },
+                  "sampledAt": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "distance": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "meters",
+                  "calculatedAt"
+                ],
+                "properties": {
+                  "meters": {
+                    "type": "number"
+                  },
+                  "calculatedAt": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "source": {
+                    "enum": [
+                      "gps",
+                      "steps",
+                      "manual"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cadence": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "stepsPerMinute",
+                  "sampledAt"
+                ],
+                "properties": {
+                  "stepsPerMinute": {
+                    "type": "number"
+                  },
+                  "sampledAt": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "minItems": 1
+    }
+  }
+}

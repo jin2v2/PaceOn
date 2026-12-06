@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paceon.example/schemas/kafka/run.ended.v2.json",
+  "title": "run.ended payload v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "event_version", "run_id", "user_id", "ended_at", "last_sequence", "total_sample_count", "reason"],
+  "properties": {
+    "event_id": {"type": "string", "format": "uuid"},
+    "event_version": {"const": 2},
+    "run_id": {"type": "string", "format": "uuid"},
+    "user_id": {"type": "integer", "minimum": 1},
+    "ended_at": {"type": "string", "format": "date-time"},
+    "last_sequence": {"type": "integer", "minimum": 0},
+    "total_sample_count": {"type": "integer", "minimum": 0},
+    "reason": {"enum": ["phone_ended", "timeout"]}
+  }
+}

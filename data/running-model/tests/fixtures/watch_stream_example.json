@@ -1,0 +1,359 @@
+{
+ "_note": "합성 워치 스트림 발췌 (running_model.fixtures.synth_watch_messages, 시나리오1). 전체 스트림은 테스트가 생성기로 만든다.",
+ "messages": [
+  {
+   "sessionId": "run-s1",
+   "sequence": 0,
+   "sentAt": 1789000000100,
+   "heartRate": {
+    "value": 88,
+    "sampledAt": 1789000000000
+   },
+   "pace": null,
+   "speed": null,
+   "distance": {
+    "meters": 0.0,
+    "calculatedAt": 1789000000000
+   },
+   "state": "PREPARING"
+  },
+  {
+   "sessionId": "run-s1",
+   "sequence": 1,
+   "sentAt": 1789000001100,
+   "heartRate": {
+    "value": 88,
+    "sampledAt": 1789000001000
+   },
+   "pace": null,
+   "speed": null,
+   "distance": {
+    "meters": 0.0,
+    "calculatedAt": 1789000001000
+   },
+   "state": "PREPARING"
+  },
+  {
+   "sessionId": "run-s1",
+   "sequence": 2,
+   "sentAt": 1789000002100,
+   "heartRate": {
+    "value": 88,
+    "sampledAt": 1789000002000
+   },
+   "pace": null,
+   "speed": null,
+   "distance": {
+    "meters": 0.0,
+    "calculatedAt": 1789000002000
+   },
+   "state": "PREPARING"
+  },
+  {
+   "sessionId": "run-s1",
+   "sequence": 3,
+   "sentAt": 1789000003100,
+   "heartRate": {
+    "value": 88,
+    "sampledAt": 1789000003000
+   },
+   "pace": null,
+   "speed": null,
+   "distance": {
+    "meters": 0.0,
+    "calculatedAt": 1789000003000
+   },
+   "state": "PREPARING"
+  },
+  {
+   "sessionId": "run-s1",
+   "sequence": 4,
+   "sentAt": 1789000004100,
+   "heartRate": {
+    "value": 88,
+    "sampledAt": 1789000004000
+   },
+   "pace": null,
+   "speed": null,
+   "distance": {
+    "meters": 0.0,
+    "calculatedAt": 1789000004000
+   },
+   "state": "PREPARING"
+  },
+  {
+   "sessionId": "run-s1",
+   "sequence": 5,
+   "sentAt": 1789000005100,
+   "heartRate": {
+    "value": 92,
+    "sampledAt": 1789000005000
+   },
+   "pace": null,
+   "speed": null,
+   "distance": {
+    "meters": 0.0,
+    "calculatedAt": 1789000005000
+   },
+   "state": "USER_STARTING"
+  },
+  {
+   "sessionId": "run-s1",
+   "sequence": 6,
+   "sentAt": 1789000006100,
+   "heartRate": {
+    "value": 92,
+    "sampledAt": 1789000006000
+   },
+   "pace": null,
+   "speed": null,
+   "distance": {
+    "meters": 0.0,
+    "calculatedAt": 1789000006000
+   },
+   "state": "USER_STARTING"
+  },
+  {
+   "sessionId": "run-s1",
+   "sequence": 7,
+   "sentAt": 1789000007100,
+   "heartRate": {
+    "value": 92,
+    "sampledAt": 1789000007000
+   },
+   "pace": null,
+   "speed": null,
+   "distance": {
+    "meters": 0.0,
+    "calculatedAt": 1789000007000
+   },
+   "state": "USER_STARTING"
+  },
+  {
+   "sessionId": "run-s1",
+   "sequence": 8,
+   "sentAt": 1789000008100,
+   "heartRate": {
+    "value": 93,
+    "sampledAt": 1789000008000
+   },
+   "pace": {
+    "secondsPerKm": 403,
+    "sampledAt": 1789000007800
+   },
+   "speed": {
+    "metersPerSecond": 2.48,
+    "sampledAt": 1789000007800
+   },
+   "distance": {
+    "meters": 2.5,
+    "calculatedAt": 1789000008000
+   },
+   "state": "ACTIVE"
+  },
+  {
+   "sessionId": "run-s1",
+   "sequence": 9,
+   "sentAt": 1789000009100,
+   "heartRate": {
+    "value": 93,
+    "sampledAt": 1789000009000
+   },
+   "pace": {
+    "secondsPerKm": 403,
+    "sampledAt": 1789000008800
+   },
+   "speed": {
+    "metersPerSecond": 2.48,
+    "sampledAt": 1789000008800
+   },
+   "distance": {
+    "meters": 5.0,
+    "calculatedAt": 1789000009000
+   },
+   "state": "ACTIVE"
+  },
+  {
+   "sessionId": "run-s1",
+   "sequence": 308,
+   "sentAt": 1789000308100,
+   "heartRate": {
+    "value": 156,
+    "sampledAt": 1789000308000
+   },
+   "pace": null,
+   "speed": null,
+   "distance": {
+    "meters": 744.4,
+    "calculatedAt": 1789000308000
+   },
+   "state": "AUTO_PAUSING"
+  },
+  {
+   "sessionId": "run-s1",
+   "sequence": 309,
+   "sentAt": 1789000309100,
+   "heartRate": {
+    "value": 153,
+    "sampledAt": 1789000309000
+   },
+   "pace": null,
+   "speed": null,
+   "distance": {
+    "meters": 744.4,
+    "calculatedAt": 1789000309000
+   },
+   "state": "AUTO_PAUSED"
+  },
+  {
+   "sessionId": "run-s1",
+   "sequence": 310,
+   "sentAt": 1789000310100,
+   "heartRate": {
+    "value": 150,
+    "sampledAt": 1789000310000
+   },
+   "pace": null,
+   "speed": null,
+   "distance": {
+    "meters": 744.4,
+    "calculatedAt": 1789000310000
+   },
+   "state": "AUTO_PAUSED"
+  },
+  {
+   "sessionId": "run-s1",
+   "sequence": 311,
+   "sentAt": 1789000311100,
+   "heartRate": {
+    "value": 147,
+    "sampledAt": 1789000311000
+   },
+   "pace": null,
+   "speed": null,
+   "distance": {
+    "meters": 744.4,
+    "calculatedAt": 1789000311000
+   },
+   "state": "AUTO_PAUSED"
+  },
+  {
+   "sessionId": "run-s1",
+   "sequence": 1440,
+   "sentAt": 1789001440100,
+   "heartRate": {
+    "value": 167,
+    "sampledAt": 1789001440000
+   },
+   "pace": null,
+   "speed": null,
+   "distance": {
+    "meters": 4275.3,
+    "calculatedAt": 1789001440000
+   },
+   "state": "USER_PAUSING"
+  },
+  {
+   "sessionId": "run-s1",
+   "sequence": 1441,
+   "sentAt": 1789001441100,
+   "heartRate": {
+    "value": 163,
+    "sampledAt": 1789001441000
+   },
+   "pace": null,
+   "speed": null,
+   "distance": {
+    "meters": 4275.3,
+    "calculatedAt": 1789001441000
+   },
+   "state": "USER_PAUSED"
+  },
+  {
+   "sessionId": "run-s1",
+   "sequence": 1442,
+   "sentAt": 1789001442100,
+   "heartRate": {
+    "value": 160,
+    "sampledAt": 1789001442000
+   },
+   "pace": null,
+   "speed": null,
+   "distance": {
+    "meters": 4275.3,
+    "calculatedAt": 1789001442000
+   },
+   "state": "USER_PAUSED"
+  },
+  {
+   "sessionId": "run-s1",
+   "sequence": 1443,
+   "sentAt": 1789001443100,
+   "heartRate": {
+    "value": 156,
+    "sampledAt": 1789001443000
+   },
+   "pace": null,
+   "speed": null,
+   "distance": {
+    "meters": 4275.3,
+    "calculatedAt": 1789001443000
+   },
+   "state": "USER_PAUSED"
+  },
+  {
+   "sessionId": "run-s1",
+   "sequence": 1876,
+   "sentAt": 1789001876100,
+   "heartRate": {
+    "value": 155,
+    "sampledAt": 1789001876000
+   },
+   "pace": {
+    "secondsPerKm": 403,
+    "sampledAt": 1789001875800
+   },
+   "speed": {
+    "metersPerSecond": 2.48,
+    "sampledAt": 1789001875800
+   },
+   "distance": {
+    "meters": 5243.1,
+    "calculatedAt": 1789001876000
+   },
+   "state": "ACTIVE"
+  },
+  {
+   "sessionId": "run-s1",
+   "sequence": 1877,
+   "sentAt": 1789001877100,
+   "heartRate": {
+    "value": 156,
+    "sampledAt": 1789001877000
+   },
+   "pace": null,
+   "speed": null,
+   "distance": {
+    "meters": 5243.1,
+    "calculatedAt": 1789001877000
+   },
+   "state": "ENDING"
+  },
+  {
+   "sessionId": "run-s1",
+   "sequence": 1878,
+   "sentAt": 1789001878100,
+   "heartRate": {
+    "value": 156,
+    "sampledAt": 1789001878000
+   },
+   "pace": null,
+   "speed": null,
+   "distance": {
+    "meters": 5243.1,
+    "calculatedAt": 1789001878000
+   },
+   "state": "ENDED"
+  }
+ ]
+}

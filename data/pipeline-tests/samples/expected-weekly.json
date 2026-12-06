@@ -1,0 +1,52 @@
+[
+  {
+    "user_id": 7,
+    "week_start": "2026-09-07",
+    "run_type": "TARGET",
+    "sessions": 2,
+    "valid_sessions": 2,
+    "distance_m": 9000,
+    "moving_time_s": 3300,
+    "total_time_s": 3500
+  },
+  {
+    "user_id": 7,
+    "week_start": "2026-09-07",
+    "run_type": "TEST",
+    "sessions": 1,
+    "valid_sessions": 1,
+    "distance_m": 1000,
+    "moving_time_s": 360,
+    "total_time_s": 360
+  },
+  {
+    "user_id": 7,
+    "week_start": "2026-09-14",
+    "run_type": "TARGET",
+    "sessions": 1,
+    "valid_sessions": 1,
+    "distance_m": 2000,
+    "moving_time_s": 800,
+    "total_time_s": 850
+  },
+  {
+    "user_id": 8,
+    "week_start": "2026-09-07",
+    "run_type": "TARGET",
+    "sessions": 1,
+    "valid_sessions": 0,
+    "distance_m": 1000,
+    "moving_time_s": 400,
+    "total_time_s": 450
+  },
+  {
+    "user_id": 8,
+    "week_start": "2026-09-14",
+    "run_type": "TARGET",
+    "sessions": 1,
+    "valid_sessions": 1,
+    "distance_m": 1600,
+    "moving_time_s": 600,
+    "total_time_s": 650
+  }
+]

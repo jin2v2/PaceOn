@@ -1,0 +1,309 @@
+.data_image_changes: &data_image_changes
+  - data/pyproject.toml
+  - data/pipeline-common/**/*
+  - data/kafka/**/*
+  - data/hadoop/**/*
+  - data/spark/**/*
+  - data/analysis-worker/**/*
+  - data/model-service/**/*
+  - infrastructure/data-server/image/**/*
+  - infrastructure/data-server/docker/**/*
+  - infrastructure/data-server/prod/**/*
+  - infrastructure/data-server/dev/**/*
+  - infrastructure/data-server/batch/**/*
+  - infrastructure/data-server/scripts/deploy-data.sh
+  - backend/settings.gradle
+  - .gitlab-ci.yml
+  - .gitlab/ci/data.yml
+
+# .runner_defaults 는 .gitlab/ci/backend.yml 이 정의한다.
+# 여기서 다시 선언하면 include 순서에 따라 한쪽이 조용히 덮어쓰므로 재사용만 한다.
+
+data-compose-verify:
+  extends: .runner_defaults
+  stage: test
+  image: docker:29-cli
+  variables:
+    PACEON_DATA_IMAGE: "example.invalid/paceon-data:verify"
+    PACEON_SPARK_IMAGE: "example.invalid/paceon-spark:verify"
+    KAFKA_BOOTSTRAP_SERVERS: "kafka:19092"
+    MODEL_SERVICE_BIND_ADDRESS: "172.26.13.249"
+    PACEON_MODEL_SERVICE_TOKEN: "compose-verification-token-0123456789abcdef"
+  script:
+    - docker compose --env-file infrastructure/data-server/env/dev.env.example --file infrastructure/data-server/dev/compose.yaml config --quiet
+    - docker compose --env-file infrastructure/data-server/env/prod.env.example --file infrastructure/data-server/prod/compose.yaml config --quiet
+    - docker compose --env-file infrastructure/data-server/env/prod.env.example --file infrastructure/data-server/batch/compose.yaml --profile batch config --quiet
+    - test "$(grep -F -c '${KAFKA_BOOTSTRAP_SERVERS:?' infrastructure/data-server/dev/compose.yaml)" -eq 4
+    - test "$(grep -F -c '${KAFKA_BOOTSTRAP_SERVERS:?' infrastructure/data-server/prod/compose.yaml)" -eq 4
+    - grep -F -q -- '--bootstrap-server "${KAFKA_BOOTSTRAP_SERVERS:?}"' infrastructure/data-server/dev/compose.yaml
+    - grep -F -q -- '--bootstrap-server "${KAFKA_BOOTSTRAP_SERVERS:?}"' infrastructure/data-server/prod/compose.yaml
+    - '! grep -F -q -- ''--bootstrap-server kafka:'' infrastructure/data-server/dev/compose.yaml'
+    - '! grep -F -q -- ''--bootstrap-server kafka:'' infrastructure/data-server/prod/compose.yaml'
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - infrastructure/data-server/dev/compose.yaml
+        - infrastructure/data-server/prod/compose.yaml
+        - infrastructure/data-server/batch/compose.yaml
+        - infrastructure/data-server/env/*.env.example
+        - .gitlab-ci.yml
+        - .gitlab/ci/data.yml
+
+# Real Python process + embedded Kafka + Java listener; no external service credentials.
+split-worker-interop:
+  extends: .runner_defaults
+  stage: test
+  image: python:3.12-bookworm
+  variables:
+    GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+    JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+    PYTHONDONTWRITEBYTECODE: "1"
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends openjdk-17-jdk-headless
+    - python -m pip install --no-cache-dir ./data ./data/running-model
+    - chmod +x backend/gradlew
+  script:
+    - export PACEON_TEST_PYTHON="$(command -v python)"
+    - cd backend
+    - ./gradlew :worker-app:test --tests 'com.isixs.paceon.worker.results.*' --no-daemon
+  artifacts:
+    when: always
+    expire_in: 7 days
+    reports:
+      junit: backend/worker-app/build/test-results/test/TEST-*.xml
+  rules:
+    - changes:
+        - backend/worker-app/**/*
+        - backend/domain/**/*
+        - backend/build.gradle
+        - backend/settings.gradle
+        - data/**/*
+        - .gitlab-ci.yml
+        - .gitlab/ci/data.yml
+
+# Runner 가 서비스 서버와 같은 호스트에서 돌고 AppArmor 의 비특권 user namespace 제한이
+# 걸려 있어 BuildKit/Buildah 같은 데몬 없는 빌더를 쓸 수 없다. 그래서 Java 이미지와 같은
+# Jib 으로 조립한다. 배경과 근거는 infrastructure/service-server/README.md 참고.
+#
+# Jib 은 RUN 단계를 실행하지 못하므로 의존성을 먼저 설치해 두고 그 결과를 레이어로 얹는다.
+# 설치와 조립을 한 잡에서 처리한다. 잡을 나누면 staging 을 artifact 로 넘겨야 하는데
+# 합계가 800MB 를 넘어 GitLab 이 413 Request Entity Too Large 로 거부한다.
+#
+#   data-image-verify   설치 + Jib 조립만        (MR)
+#   data-image-publish  설치 + Jib 조립 후 발행  (develop·master)
+#
+# 베이스 이미지와 같은 python:3.12-slim-bookworm 에서 설치해야 네이티브 휠의 ABI 가 맞는다.
+# Gradle 을 돌리기 위한 JDK 는 apt 로 얹는다. 반대로 temurin 이미지에 Python 을 넣는 것은
+# 배포판과 Python 버전이 달라져 위험하다.
+
+# pip 핀 버전은 Dockerfile.summary 와 같아야 한다. 어긋나면 로컬 개발 이미지와
+# CI 이미지가 갈라진다. data-image-drift 잡이 이 값을 Dockerfile 과 대조한다.
+.python_deps: &python_deps "confluent-kafka==2.13.2 pyarrow==23.0.1 jsonschema==4.26.0 requests==2.32.5"
+
+# Dockerfile.summary 는 로컬 개발용으로 남는다. CI 이미지는 Jib 으로 만들기 때문에
+# 두 경로의 의존성이 갈라질 수 있다. CI 에는 빌더가 없어 Dockerfile 을 실제로 빌드해
+# 결과물을 대조할 수 없으므로, 핀 버전 문자열이 어긋나지 않는지만 확인한다.
+data-image-drift:
+  extends: .runner_defaults
+  stage: test
+  image: python:3.12-slim-bookworm
+  variables:
+    PYTHON_DEPS: *python_deps
+    PYSPARK_VERSION: "3.5.6"
+  script:
+    - |
+      dockerfile=infrastructure/data-server/docker/Dockerfile.summary
+      missing=0
+      for pin in $PYTHON_DEPS "pyspark==$PYSPARK_VERSION"; do
+        if ! grep -qF -- "$pin" "$dockerfile"; then
+          echo "drift: '$pin' is pinned in .gitlab/ci/data.yml but not in $dockerfile" >&2
+          missing=1
+        fi
+      done
+      if [ "$missing" -ne 0 ]; then
+        echo "로컬 개발 이미지와 CI 이미지의 의존성이 갈라졌다. 양쪽 핀을 맞춘 뒤 다시 실행한다." >&2
+        exit 1
+      fi
+      echo "pin 일치: $PYTHON_DEPS pyspark==$PYSPARK_VERSION"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes: *data_image_changes
+    - if: '$CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "master"'
+      changes: *data_image_changes
+
+.jib_defaults:
+  extends: .runner_defaults
+  image: python:3.12-slim-bookworm
+  variables:
+    GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+    # backend/gradlew 는 JAVA_HOME 이 없으면 `[ -x java ]` 로 PATH 를 탐색하지 못해
+    # java 가 설치돼 있어도 실패한다. 명시해서 그 경로를 피한다.
+    JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+    PYTHON_DEPS: *python_deps
+    PYSPARK_VERSION: "3.5.6"
+    JRE_URL: "https://api.adoptium.net/v3/binary/latest/17/ga/linux/x64/jre/hotspot/normal/eclipse"
+    STAGING: "$CI_PROJECT_DIR/infrastructure/data-server/image/staging"
+  cache:
+    key: "gradle-$CI_PROJECT_ID"
+    paths:
+      - .gradle/caches/
+      - .gradle/wrapper/
+  before_script:
+    - apt-get -qq update
+    - apt-get -qq install -y --no-install-recommends curl ca-certificates openjdk-17-jdk-headless
+    - chmod +x backend/gradlew
+    # --prefix 결과는 /usr/local 위에 그대로 얹을 수 있는 모양이고
+    # 콘솔 스크립트 shebang 도 베이스 이미지의 인터프리터를 가리킨다.
+    - pip install --no-cache-dir --prefix="$STAGING/runtime" $PYTHON_DEPS
+    - pip install --no-cache-dir --no-deps --prefix="$STAGING/runtime" ./data
+    - pip install --no-cache-dir --no-deps --prefix="$STAGING/runtime" ./data/running-model
+    - pip install --no-cache-dir --prefix="$STAGING/spark" $PYTHON_DEPS "pyspark==$PYSPARK_VERSION"
+    - pip install --no-cache-dir --no-deps --prefix="$STAGING/spark" ./data
+    # apt 로 JRE 를 넣을 수 없으므로 tarball 을 레이어로 얹는다. JRE 는 자족적이다.
+    - mkdir -p "$STAGING/jre"
+    - curl -fsSL -o /tmp/jre.tar.gz "$JRE_URL"
+    - tar -xzf /tmp/jre.tar.gz -C "$STAGING/jre" --strip-components=1
+    - test -x "$STAGING/jre/bin/java"
+    - test -x "$STAGING/runtime/bin/paceon-raw"
+    - test -d "$STAGING/runtime/lib/python3.12/site-packages/running_model"
+    - test -x "$STAGING/spark/bin/paceon-weekly"
+    - PYTHONPATH="$STAGING/runtime/lib/python3.12/site-packages" python -c "import paceon_model_service.server, running_model"
+
+# MR은 발행 없이 조립만 확인한다.
+data-image-verify:
+  extends: .jib_defaults
+  stage: build
+  script:
+    - |
+      export PYTHONPATH="$STAGING/runtime/lib/python3.12/site-packages"
+      export PACEON_MODEL_SERVICE_TOKEN="ci-model-service-token-0123456789abcdef"
+
+      python -m paceon_model_service.server \
+        --host 127.0.0.1 \
+        --port 18091 \
+        >/tmp/model-service.log 2>&1 &
+
+      model_pid=$!
+      trap 'kill "$model_pid" 2>/dev/null || true' EXIT
+
+      model_ready=false
+      for attempt in $(seq 1 20); do
+        if curl -fsS \
+          -H "Authorization: Bearer $PACEON_MODEL_SERVICE_TOKEN" \
+          http://127.0.0.1:18091/internal/health; then
+          model_ready=true
+          break
+        fi
+        sleep 1
+      done
+
+      if [ "$model_ready" != "true" ]; then
+        cat /tmp/model-service.log
+        exit 1
+      fi
+
+      kill "$model_pid"
+      wait "$model_pid" 2>/dev/null || true
+      trap - EXIT
+
+    - ./backend/gradlew -p backend :data-image:jibBuildTar -Ptarget=runtime --image=paceon-data:verify --no-daemon
+    - ./backend/gradlew -p backend :data-image:jibBuildTar -Ptarget=spark --image=paceon-spark:verify --no-daemon
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes: *data_image_changes
+
+# 보호 브랜치는 commit SHA로 고정한 태그를 발행한다.
+# 저장소 이름은 변수로 뺐다. Docker Hub 플랜에 따라 같은 리포지토리의 태그 접두사로 쓰거나
+# 별도 리포지토리를 지정할 수 있고, 어느 쪽이든 이 파일은 수정하지 않는다.
+data-image-publish:
+  extends: .jib_defaults
+  stage: build
+  variables:
+    DATA_IMAGE_REPOSITORY: "${DOCKERHUB_USERNAME}/paceon-backend"
+  script:
+    # .jib_defaults 의 before_script 가 의존성 설치까지 끝낸 상태다.
+    - test -n "$DOCKERHUB_USERNAME"
+    - test -n "$DOCKERHUB_TOKEN"
+    - DATA_IMAGE="${DATA_IMAGE_REPOSITORY}:data-runtime-${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}"
+    - SPARK_IMAGE="${DATA_IMAGE_REPOSITORY}:data-spark-${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}"
+    - >-
+      ./backend/gradlew -p backend :data-image:jib -Ptarget=runtime
+      --image="$DATA_IMAGE"
+      "-Djib.to.auth.username=$DOCKERHUB_USERNAME"
+      "-Djib.to.auth.password=$DOCKERHUB_TOKEN"
+      --no-daemon
+    - >-
+      ./backend/gradlew -p backend :data-image:jib -Ptarget=spark
+      --image="$SPARK_IMAGE"
+      "-Djib.to.auth.username=$DOCKERHUB_USERNAME"
+      "-Djib.to.auth.password=$DOCKERHUB_TOKEN"
+      --no-daemon
+    - printf 'PACEON_DATA_IMAGE=%s\n' "$DATA_IMAGE" > data-image.env
+    - printf 'PACEON_SPARK_IMAGE=%s\n' "$SPARK_IMAGE" >> data-image.env
+  artifacts:
+    expire_in: 7 days
+    reports:
+      dotenv: data-image.env
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "master"'
+      changes: *data_image_changes
+
+# 공용 플랫폼(Kafka/HDFS)은 배포하지 않는다. 상시 실행이고 최초 구축은 수동이다.
+# 이 잡은 환경별 애플리케이션 Compose 프로젝트만 갱신한다.
+.deploy_data:
+  extends: .runner_defaults
+  stage: deploy
+  image: alpine:3.23
+  before_script:
+    - apk add --no-cache openssh-client
+    - test -n "$DOCKERHUB_USERNAME"
+    - test -n "$DOCKERHUB_TOKEN"
+    - install -d -m 700 "$HOME/.ssh"
+  script:
+    - cp "$DEPLOY_KNOWN_HOSTS" "$HOME/.ssh/known_hosts"
+    - chmod 600 "$HOME/.ssh/known_hosts" "$DEPLOY_SSH_PRIVATE_KEY"
+    - scp -i "$DEPLOY_SSH_PRIVATE_KEY" "infrastructure/data-server/$DEPLOY_ENV/compose.yaml" "ubuntu@$DEPLOY_HOST:/tmp/paceon-data-compose.yaml"
+    - scp -i "$DEPLOY_SSH_PRIVATE_KEY" infrastructure/data-server/batch/compose.yaml "ubuntu@$DEPLOY_HOST:/tmp/paceon-data-batch-compose.yaml"
+    - scp -i "$DEPLOY_SSH_PRIVATE_KEY" infrastructure/data-server/scripts/deploy-data.sh "ubuntu@$DEPLOY_HOST:/tmp/paceon-deploy-data.sh"
+    - printf '%s' "$DOCKERHUB_TOKEN" | ssh -i "$DEPLOY_SSH_PRIVATE_KEY" "ubuntu@$DEPLOY_HOST" "sudo docker login --username '$DOCKERHUB_USERNAME' --password-stdin"
+    - >-
+      ssh -i "$DEPLOY_SSH_PRIVATE_KEY" "ubuntu@$DEPLOY_HOST"
+      "sudo install -d -m 0755 /opt/paceon/data-server/$DEPLOY_ENV /opt/paceon/data-server/batch /opt/paceon/data-server/scripts &&
+      sudo install -m 0644 /tmp/paceon-data-compose.yaml /opt/paceon/data-server/$DEPLOY_ENV/compose.yaml &&
+      sudo install -m 0644 /tmp/paceon-data-batch-compose.yaml /opt/paceon/data-server/batch/compose.yaml &&
+      sudo install -m 0755 /tmp/paceon-deploy-data.sh /opt/paceon/data-server/scripts/deploy-data.sh &&
+      sudo /opt/paceon/data-server/scripts/deploy-data.sh '$DEPLOY_ENV' '$PACEON_DATA_IMAGE' '$PACEON_SPARK_IMAGE'"
+
+deploy-data-dev:
+  extends: .deploy_data
+  needs:
+    - job: data-image-publish
+      artifacts: true
+  variables:
+    DEPLOY_ENV: dev
+    DEPLOY_HOST: "$DATA_DEPLOY_HOST"
+    DEPLOY_SSH_PRIVATE_KEY: "$DATA_DEPLOY_SSH_PRIVATE_KEY"
+    DEPLOY_KNOWN_HOSTS: "$DATA_DEPLOY_KNOWN_HOSTS"
+  environment:
+    name: data-development
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop" && $DATA_DEPLOY_HOST && $DATA_DEPLOY_SSH_PRIVATE_KEY && $DATA_DEPLOY_KNOWN_HOSTS'
+      changes: *data_image_changes
+
+deploy-data-prod:
+  extends: .deploy_data
+  needs:
+    - job: data-image-publish
+      artifacts: true
+  variables:
+    DEPLOY_ENV: prod
+    DEPLOY_HOST: "$DATA_DEPLOY_HOST"
+    DEPLOY_SSH_PRIVATE_KEY: "$DATA_DEPLOY_SSH_PRIVATE_KEY"
+    DEPLOY_KNOWN_HOSTS: "$DATA_DEPLOY_KNOWN_HOSTS"
+  environment:
+    name: data-production
+  when: manual
+  allow_failure: false
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master" && $DATA_DEPLOY_HOST && $DATA_DEPLOY_SSH_PRIVATE_KEY && $DATA_DEPLOY_KNOWN_HOSTS'
+      changes: *data_image_changes

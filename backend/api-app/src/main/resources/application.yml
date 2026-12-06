@@ -1,0 +1,99 @@
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  health:
+    redis:
+      enabled: false
+
+spring:
+  flyway:
+    # Populated shared databases are not baselined by this rollout.
+    # Enable only in profiles whose database is ready for the migration chain.
+    enabled: false
+    locations:
+      - classpath:db/migration/public
+      - classpath:db/migration/worker
+      - classpath:db/migration/seed
+    default-schema: public
+    baseline-on-migrate: false
+    clean-disabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: record
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true
+        max.block.ms: 3000
+        max.request.size: ${KAFKA_MAX_REQUEST_SIZE:6291456}
+  data:
+    redis:
+      repositories:
+        enabled: false
+
+paceon:
+  prescription:
+    model:
+      base-url: ${PACEON_MODEL_SERVICE_URL:}
+      service-token: ${PACEON_MODEL_SERVICE_TOKEN:}
+      connect-timeout: ${PRESCRIPTION_MODEL_CONNECT_TIMEOUT:1s}
+      read-timeout: ${PRESCRIPTION_MODEL_READ_TIMEOUT:5s}
+  badge:
+    award:
+      enabled: ${BADGE_AWARD_ENABLED:false}
+      topic: ${RUN_REPORT_READY_TOPIC:run.report.ready}
+      dlt-topic: ${RUN_REPORT_READY_DLT_TOPIC:run.report.ready.DLT}
+      group-id: ${BADGE_AWARD_GROUP:paceon-badge-awarder}
+      retry-interval: ${BADGE_AWARD_RETRY_INTERVAL:5s}
+      max-retries: ${BADGE_AWARD_MAX_RETRIES:12}
+  running:
+    idempotency-key-prefix: ${REDIS_KEY_PREFIX}:run-events:idempotency
+    idempotency-ttl: ${RUN_EVENT_IDEMPOTENCY_TTL:24h}
+    kafka:
+      raw-topic: ${RUN_RAW_TOPIC:run.raw}
+      reprocess-topic: ${RUN_REPROCESS_TOPIC:run.reprocess}
+      ended-topic: ${RUN_ENDED_TOPIC:run.ended}
+      publish-timeout: ${KAFKA_PUBLISH_TIMEOUT:3s}
+    raw-relay:
+      enabled: ${RUN_RAW_RELAY_ENABLED:true}
+      initial-delay: ${RUN_RAW_RELAY_INITIAL_DELAY:1m}
+      fixed-delay: ${RUN_RAW_RELAY_FIXED_DELAY:1m}
+      grace-period: ${RUN_RAW_RELAY_GRACE_PERIOD:10s}
+      batch-size: ${RUN_RAW_RELAY_BATCH_SIZE:100}
+    recovery:
+      enabled: ${RUN_ENDED_RECOVERY_ENABLED:true}
+      initial-delay: ${RUN_ENDED_RECOVERY_INITIAL_DELAY:1m}
+      fixed-delay: ${RUN_ENDED_RECOVERY_FIXED_DELAY:1m}
+      grace-period: ${RUN_ENDED_RECOVERY_GRACE_PERIOD:1m}
+      max-age: ${RUN_ENDED_RECOVERY_MAX_AGE:24h}
+      batch-size: ${RUN_ENDED_RECOVERY_BATCH_SIZE:100}
+  auth:
+    google:
+      client-id: ${GOOGLE_OAUTH_CLIENT_ID:}
+    jwt:
+      secret-base64: ${JWT_SECRET_KEY}
+      access-ttl: 30m
+    refresh:
+      ttl: 14d
+      key-prefix: ${REDIS_KEY_PREFIX}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+  flyway:
+    enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate

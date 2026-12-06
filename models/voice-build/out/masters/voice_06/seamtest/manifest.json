@@ -1,0 +1,87 @@
+{
+  "stage": "master",
+  "voiceId": "voice_06",
+  "tag": "seamtest",
+  "speechPolicy": "FULL_UTTERANCE",
+  "master": {
+    "sample_rate": 24000,
+    "channels": 1,
+    "codec": "pcm_s16le",
+    "format": "wav"
+  },
+  "loudness": {
+    "integrated_lufs": -16.0,
+    "true_peak_dbtp": -1.5,
+    "lra_lu": 11.0,
+    "linear": true
+  },
+  "qcThresholds": {
+    "min_duration_sec": 1.0,
+    "max_duration_sec": 6.0,
+    "loudness_tol_lu": 1.0,
+    "true_peak_tol_db": 0.3,
+    "silence_floor_db": -40.0,
+    "probe_max_duration_sec": 12.0,
+    "true_peak_bound_margin_db": 0.2
+  },
+  "tempoFactor": 1.0,
+  "assetCount": 3,
+  "voiceProvenance": {
+    "designModel": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign@5ecdb67327fd37bb2e042aab12ff7391903235d3",
+    "baseModel": "Qwen/Qwen3-TTS-12Hz-1.7B-Base@fd4b254389122332181a7c3db7f27e918eec64e3",
+    "promptLang": "ko",
+    "prompt": "중성적인 어린아이 목소리. 높은 음높이, 약간 느린 말속도. 부드럽고 포근하며 말랑한 음색, 숨이 살짝 섞인 기식음. 은은한 비음이 있는 가까운 울림. 이완된 발성으로 또렷하게 발음.",
+    "sourceCandidate": "ko_012",
+    "embeddingSha256": "5f2d62b0067dc2d0d1565dd840eb926fca6e189c90248953c44bc95c852a2d7c",
+    "referenceSha256": "e5250c26a40a73d949e5870f53e5acefceb2d7f7b605ee4ecda3f80501f568eb",
+    "referenceLine": "medium",
+    "confirmedAt": "2026-09-04T07:03:50+00:00",
+    "sampling": {
+      "do_sample": true,
+      "temperature": 0.7,
+      "top_k": 30,
+      "top_p": 0.9,
+      "repetition_penalty": 1.05,
+      "max_new_tokens": 1024
+    },
+    "synthesizedAt": "2026-09-04T08:49:55+00:00"
+  },
+  "persona": null,
+  "assets": [
+    {
+      "clipId": "001_오_킬로미터_지났어",
+      "text": "﻿오 킬로미터 지났어.",
+      "file": "001_오_킬로미터_지났어.wav",
+      "durationSec": 1.628,
+      "loudnessLufs": -16.0,
+      "truePeakDbtp": -3.38,
+      "bytes": 78202,
+      "sha256": "d3c23a8a4742ef2da78cefe1990998b61c82c80ca93b477521e07a221606cd6d",
+      "qc": []
+    },
+    {
+      "clipId": "002_지금_목표_범위_안이야",
+      "text": "지금 목표 범위 안이야.",
+      "file": "002_지금_목표_범위_안이야.wav",
+      "durationSec": 1.876,
+      "loudnessLufs": -17.79,
+      "truePeakDbtp": -1.5,
+      "bytes": 90104,
+      "sha256": "cf8399414d104a6864ef62a889e3a39e64af83fe110869f6964b8c1038f316b6",
+      "qc": [
+        "트루피크 상한에 걸려 라우드니스 미달 -17.79 LUFS (편차 -1.79 LU, TP -1.50 dBTP). 게인을 더 올리면 TP 상한을 넘는다"
+      ]
+    },
+    {
+      "clipId": "003_오_킬로미터_지났어_지금_목표_범위_안이야",
+      "text": "오 킬로미터 지났어. 지금 목표 범위 안이야.",
+      "file": "003_오_킬로미터_지났어_지금_목표_범위_안이야.wav",
+      "durationSec": 3.715,
+      "loudnessLufs": -16.52,
+      "truePeakDbtp": -1.5,
+      "bytes": 178394,
+      "sha256": "79bd8da8ed815be19ad4425a340b29f2213cea3ad83ccaf683252c4988c822e9",
+      "qc": []
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot'
+    id 'com.google.cloud.tools.jib' version '3.5.4'
+}
+
+dependencies {
+    implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+    implementation project(':domain')
+    implementation 'org.springframework.boot:spring-boot-starter'
+    implementation 'org.springframework.kafka:spring-kafka'
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+    runtimeOnly 'org.postgresql:postgresql'
+    implementation 'org.apache.parquet:parquet-hadoop:1.16.0'
+    implementation('org.apache.hadoop:hadoop-common:3.4.1') {
+        exclude group: 'org.slf4j', module: 'slf4j-reload4j'
+        exclude group: 'ch.qos.reload4j', module: 'reload4j'
+        exclude group: 'commons-logging', module: 'commons-logging'
+    }
+    runtimeOnly('org.apache.hadoop:hadoop-mapreduce-client-core:3.4.1') {
+        exclude group: 'org.slf4j', module: 'slf4j-reload4j'
+        exclude group: 'ch.qos.reload4j', module: 'reload4j'
+        exclude group: 'commons-logging', module: 'commons-logging'
+    }
+    testImplementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.kafka:spring-kafka-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    maxHeapSize = '512m'
+    // Interop tests execute Python source directly; changes there must invalidate Gradle's test cache.
+    ['model-service', 'pipeline-common', 'running-model/src', 'analysis-worker', 'hadoop'].each { area ->
+        inputs.files(fileTree("../../data/${area}") {
+            include '**/*.py', '**/*.json'
+            exclude '**/__pycache__/**'
+        }).withPathSensitivity(PathSensitivity.RELATIVE)
+    }
+}
+
+// Integration tests consume the API-owned Flyway migration as their schema source.
+tasks.named('processTestResources') {
+    from(project(':api-app').file('src/main/resources/db/migration/worker/V3__worker_pipeline_schema.sql')) {
+        into 'db/migration/worker'
+    }
+    from(project(':api-app').file('src/main/resources/db/migration/worker/R__worker_views.sql')) {
+        into 'db/migration/worker'
+    }
+}
+
+// Optional local Kafka/HDFS smoke runner uses the same compiled Java worker.
+tasks.register('prepareSmokeClasspath', Sync) {
+    dependsOn testClasses
+    from configurations.runtimeClasspath
+    into layout.buildDirectory.dir('smoke-libs')
+}
+
+jib {
+    from {
+        image = 'eclipse-temurin:17-jre-jammy'
+    }
+
+    container {
+        mainClass = 'com.isixs.paceon.worker.WorkerApplication'
+        user = '10001:10001'
+    }
+}

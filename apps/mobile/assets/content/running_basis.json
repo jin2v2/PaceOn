@@ -1,0 +1,222 @@
+{
+  "schemaVersion": "1.0",
+  "inlineTokenFormat": {
+    "description": "본문 text 안에 인라인 토큰이 들어갑니다. 프론트가 치환해 렌더합니다.",
+    "tokens": {
+      "{{cite:ID}}": "references[ID] 로 이어지는 근거 칩. 칩 안에 ID와 references[ID].grade 를 함께 표기합니다.",
+      "**굵게**": "강조 구간. 볼드로 렌더합니다."
+    }
+  },
+
+  "meta": {
+    "title": "우리는 무엇을 재고, 어떻게 처방하는가",
+    "eyebrow": "PaceOn · 러닝 계산 모델",
+    "standfirst": "달리기 능력을 숫자 하나로 요약하고, 그 숫자로 오늘의 목표를 만들고, 달린 결과로 숫자를 고칩니다.",
+    "specVersion": "v0.2",
+    "algoVersion": "2026.09.11-1",
+    "colophon": "모든 수치는 러닝 모델의 설정 파일에서 가져온 것으로 코드와 함께 버전 관리됩니다."
+  },
+
+  "legend": {
+    "cite": {
+      "label": "논문에서 온 값",
+      "gradeLegend": "A 원논문 제시 · B 관행·파생 · C 참고"
+    }
+  },
+
+  "sections": [
+    {
+      "id": "vdot",
+      "num": "01",
+      "heading": "VDOT",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "일정 속도로 달리는 데 필요한 산소량은 개인차가 크지 않아 하나의 곡선으로 근사됩니다. 여기에 \"그 강도를 몇 분이나 버틸 수 있는가\"를 나누면 **VDOT**가 나옵니다. 기록만 있으면 계산되는 값입니다. {{cite:E1}}"
+        },
+        {
+          "type": "formula",
+          "expression": "VDOT = VO₂(거리 ÷ 시간) ÷ %VO₂max(시간)",
+          "note": "VO₂(v) = −4.60 + 0.182258·v + 0.000104·v² (v는 m/분) · 6분 노력은 최대의 106.9%, 12분은 99.2%를 쓴다고 봅니다."
+        },
+        {
+          "type": "paragraph",
+          "text": "VDOT 하나가 정해지면 모든 강도의 목표 페이스와 거리별 예상 기록이 여기서 나옵니다."
+        }
+      ]
+    },
+
+    {
+      "id": "measure",
+      "num": "02",
+      "heading": "측정",
+      "blocks": [
+        { "type": "paragraph", "text": "가입 후 세 번 달립니다." },
+        {
+          "type": "rows",
+          "items": [
+            { "key": "R1 · 20분", "text": "편하게. 최대 노력을 시켜도 되는지 확인합니다. 걷기 3분 초과면 나머지를 생략합니다." },
+            { "key": "R2 · 6분", "text": "최대 노력." },
+            { "key": "R3 · 12분", "text": "최대 노력. 이때 관측된 최고 심박을 HRmax로 씁니다." }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "두 시간대를 쓰는 이유는 VDOT를 교차 확인하면서, 동시에 (시간, 거리) 두 점으로 **임계 속도**를 얻기 위해서입니다. {{cite:E5}} {{cite:E5c}} 12분 거리는 Cooper 테스트이기도 해 VO₂max 추정치도 함께 냅니다. {{cite:E2}}"
+        },
+        {
+          "type": "paragraph",
+          "text": "문진(PAR-Q+)에서 걸리거나 {{cite:E13}} R1이 연속 달리기로 인정되지 않으면 최대 노력을 요구하지 않고, R1의 심박·페이스만으로 보수적으로 추정합니다. {{cite:E3}} 이 경우 신뢰 구간을 넓게 잡고 4~6주 뒤 다시 측정합니다."
+        },
+        {
+          "type": "paragraph",
+          "text": "최대 심박은 실측이 없으면 나이로 예측합니다. {{cite:E4}} 그리고 테스트 두 지점을 앵커로 **개인 심박–산소 직선**을 만듭니다. {{cite:E3b}} 이 직선이 있어야 이후 최대 노력 없이도 변화를 읽을 수 있습니다."
+        },
+        { "type": "formula", "expression": "HRmax = 208 − 0.7 × 나이", "note": null }
+      ]
+    },
+
+    {
+      "id": "zones",
+      "num": "03",
+      "heading": "강도 5단계",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "강도는 VDOT 대비 비율로 정의합니다. 경계는 Daniels의 훈련 강도 구분 그대로입니다. {{cite:E1}}"
+        },
+        {
+          "type": "table",
+          "columns": [
+            { "key": "zone", "label": "단계", "align": "left" },
+            { "key": "daniels", "label": "Daniels", "align": "left" },
+            { "key": "pctVdot", "label": "%VDOT", "align": "num" },
+            { "key": "pctHrmax", "label": "%HRmax", "align": "num" },
+            { "key": "paceExample", "label": "VDOT 42 페이스", "align": "num" }
+          ],
+          "rows": [
+            { "zone": "회복", "daniels": "E 하단", "pctVdot": "59 – 66", "pctHrmax": "65 – 72", "paceExample": "7:19 – 6:36", "intensity": 1 },
+            { "zone": "편함", "daniels": "E 상단", "pctVdot": "66 – 74", "pctHrmax": "72 – 79", "paceExample": "6:36 – 5:57", "intensity": 2 },
+            { "zone": "보통", "daniels": "M", "pctVdot": "75 – 84", "pctHrmax": "80 – 89", "paceExample": "5:53 – 5:20", "intensity": 3 },
+            { "zone": "힘듦", "daniels": "T", "pctVdot": "83 – 88", "pctHrmax": "88 – 92", "paceExample": "5:23 – 5:08", "intensity": 4 },
+            { "zone": "매우 힘듦", "daniels": "I", "pctVdot": "95 – 100", "pctHrmax": "97 – 100", "paceExample": "4:52 – 4:41", "intensity": 5 }
+          ],
+          "note": "intensity 는 1~5 단계 값으로, 강도 막대의 진하기에 씁니다."
+        }
+      ]
+    },
+
+    {
+      "id": "prescription",
+      "num": "04",
+      "heading": "처방",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "사용자는 강도와 가용 시간만 정하고, 모델이 구간표를 만듭니다. 안전장치는 세 가지입니다."
+        },
+        {
+          "type": "rows",
+          "items": [
+            { "key": "거리 상한", "text": "최근 30일 최장 거리의 **1.1배**까지. 유일하게 강제로 자릅니다. {{cite:E10}}" },
+            { "key": "주간 증가", "text": "지난주의 1.2배를 넘으면 경고만. 연구 결과가 엇갈려 강제하지 않습니다. {{cite:E11}}" },
+            { "key": "고강도 총량", "text": "인터벌 합은 주간 거리의 8% 또는 10km 중 작은 쪽까지. {{cite:E1}}" }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "힘든 강도인데 시간이 25분 미만이면 강도를 낮춰 만들고 그 사실을 알립니다. 급성·만성 부하 비율(ACWR)은 지표 자체의 결함 때문에 쓰지 않습니다. {{cite:E10b}}"
+        }
+      ]
+    },
+
+    {
+      "id": "evaluation",
+      "num": "05",
+      "heading": "평가",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "계획을 지켰는지는 **페이스로만**, 그날 컨디션은 **심박으로만** 봅니다. 섞지 않습니다."
+        },
+        {
+          "type": "table",
+          "columns": [
+            { "key": "segment", "label": "구간", "align": "left" },
+            { "key": "fast", "label": "빠른 쪽", "align": "num" },
+            { "key": "slow", "label": "느린 쪽", "align": "num" },
+            { "key": "completion", "label": "완료율", "align": "num" }
+          ],
+          "rows": [
+            { "segment": "워밍업 · 쿨다운", "fast": "−3%", "slow": "+15%", "completion": "80%" },
+            { "segment": "편한 러닝", "fast": "−3%", "slow": "+10%", "completion": "90%" },
+            { "segment": "마라톤 · 역치", "fast": "−4%", "slow": "+4%", "completion": "90%" },
+            { "segment": "인터벌", "fast": "−5%", "slow": "+5%", "completion": "90%" }
+          ],
+          "note": null
+        },
+        {
+          "type": "paragraph",
+          "text": "허용폭을 3~5%보다 좁히지 않은 것은 GPS 시계의 거리 오차가 그 정도이기 때문입니다. {{cite:E21}} 편한 날을 계획보다 빠르게 달리는 것도 벗어남으로 봅니다. {{cite:E22}}"
+        },
+        {
+          "type": "paragraph",
+          "text": "구간 점수를 계획 시간으로 가중해 세션 점수를 냅니다. 85점 이상 **계획대로**, 70점 이상 **대체로**, 그 아래 **벗어남**. 본세트를 60%도 못 채우면 **미완료**입니다."
+        },
+        {
+          "type": "paragraph",
+          "text": "컨디션은 개인 직선으로 구한 기대 심박과 실제 심박의 비율입니다. 기대보다 **5% 넘게 높으면** 그 러닝은 레벨 갱신에서 뺍니다. 저강도 심박의 일간 변동이 4~5%라는 관측에 맞춘 경계입니다. {{cite:E24}} 후반 효율이 전반보다 5% 이상 떨어지는 드리프트도 같이 봅니다. {{cite:E14}} 심박 품질이 기준에 못 미치면 판정하지 않고 이유만 표시합니다. {{cite:E23}}"
+        }
+      ]
+    },
+
+    {
+      "id": "update",
+      "num": "06",
+      "heading": "갱신",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "매번 최대 노력을 요구하지 않습니다. 조건이 맞는 1분 구간이 다섯 개 이상 모이면 개인 직선과 비교해 추정합니다. 다만 그대로 반영하지 않습니다. 최대산소섭취량은 같은 날 재도 3~5% 흔들리고 {{cite:E15}} 실제 훈련 효과는 몇 주 단위로 나타나기 때문입니다. {{cite:E15b}}"
+        },
+        {
+          "type": "formula",
+          "expression": "새 VDOT = 이전 + 0.15 × (추정치 − 이전)",
+          "note": "추정이 2 높아도 실제로는 0.3만 움직입니다. 여기에 14일 누적 변화 ±1.0 상한을 다시 겁니다."
+        },
+        {
+          "type": "rows",
+          "items": [
+            { "key": "심박 없으면", "text": "힘든 세션 수행 결과로 계단식. 성공 +0.3, 실패 −0.5. 과대 추정이 더 위험해 내리는 폭을 크게 뒀습니다." },
+            { "key": "쉬면", "text": "2주 이상 공백이면 주당 2%씩 감쇠, 원래의 90%가 하한. {{cite:E12}}" },
+            { "key": "다시 재기", "text": "28일마다 {{cite:E15b}}, 또는 추정치가 실측과 2 이상 벌어지면. 12분 한 번으로 재고정합니다." }
+          ]
+        }
+      ]
+    }
+  ],
+
+  "references": {
+    "E1":   { "grade": "B",   "text": "Daniels J, Gilbert J. Oxygen Power. 1979 / Daniels' Running Formula, Human Kinetics (2판 2005 기준)" },
+    "E2":   { "grade": "B",   "text": "Cooper KH. A means of assessing maximal oxygen intake. JAMA 1968;203(3):201-204" },
+    "E3":   { "grade": "B",   "text": "Swain DP et al. Target heart rates for the development of cardiorespiratory fitness. MSSE 1994;26(1):112-116" },
+    "E3b":  { "grade": "A",   "text": "Swain DP, Leutholtz BC. MSSE 1997;29(3):410-414 / ACSM Position Stand 1998, 2011" },
+    "E4":   { "grade": "A",   "text": "Tanaka H, Monahan KD, Seals DR. Age-predicted maximal heart rate revisited. JACC 2001;37(1):153-156" },
+    "E5":   { "grade": "A",   "text": "Monod H, Scherrer J. The work capacity of a synergic muscular group. Ergonomics 1965;8(3):329-338" },
+    "E5c":  { "grade": "B",   "text": "Galbraith A et al. A single-visit field test of critical speed. IJSPP 2014;9(6):931-935" },
+    "E10":  { "grade": "A−",  "text": "Frandsen JSB, … Nielsen RO. How much running is too much? BJSM 2025;59(17):1203-1210" },
+    "E10b": { "grade": "A",   "text": "Impellizzeri FM et al. ACWR: conceptual issues and fundamental pitfalls. IJSPP 2020;15(6):907-913" },
+    "E11":  { "grade": "B/C", "text": "Buist I et al. AJSM 2008;36(1):33-39 / Nielsen RO et al. JOSPT 2014;44(10):739-747" },
+    "E12":  { "grade": "B",   "text": "Coyle EF et al. J Appl Physiol 1984;57(6):1857-1864 / Mujika I, Padilla S. Sports Med 2000;30(2):79-87" },
+    "E13":  { "grade": "A",   "text": "Warburton DER et al. PAR-Q+ and ePARmed-X+. Health & Fitness J Canada 2011;4(2):3-17" },
+    "E14":  { "grade": "B",   "text": "Coyle EF, González-Alonso J. Cardiovascular drift during prolonged exercise. ESSR 2001;29(2):88-92" },
+    "E15":  { "grade": "B",   "text": "Katch VL, Sady SS, Freedson P. Biological variability in maximum aerobic power. MSSE 1982;14(1):21-25" },
+    "E15b": { "grade": "A",   "text": "Milanović Z, Sporiš G, Weston M. Sports Med 2015;45(10):1469-1481" },
+    "E21":  { "grade": "B",   "text": "Gilgen-Ammann R, Schweizer T, Wyss T. Accuracy of distance recordings in eight positioning-enabled sport watches. JMIR mHealth uHealth 2020;8(6):e17118" },
+    "E22":  { "grade": "B/A", "text": "Foster C et al. S Afr J Sports Med 2001;8(2):3-7 / Inoue A et al. Sports Med Open 2022;8:35" },
+    "E23":  { "grade": "B",   "text": "Gillinov S et al. MSSE 2017;49(8):1697-1703 / Pasadyn SR et al. Cardiovasc Diagn Ther 2019;9(4):379-385" },
+    "E24":  { "grade": "B",   "text": "Lamberts RP et al. Variation in heart rate during submaximal exercise. JSCR 2004;18(3):641-645" }
+  },
+
+  "referencesNote": "부하 지표(Banister, Edwards, Foster), 문진 기준(Riebe), 거리 환산(Riegel), 부상 위험(Buist) 등 8건은 이 문서에 직접 인용하지 않았으나 모델 설정에 등록되어 있습니다."
+}

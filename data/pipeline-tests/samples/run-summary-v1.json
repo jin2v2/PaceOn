@@ -1,0 +1,369 @@
+[
+  {
+    "schema_version": 1,
+    "event_id": "00000000-0000-0000-0000-000000002775",
+    "revision": 1,
+    "emitted_at": "2026-09-15T10:00:00+09:00",
+    "session": {
+      "id": 101,
+      "session_uuid": "00000000-0000-0000-0000-000000000065",
+      "user_id": 7,
+      "run_type": "TARGET",
+      "status": "COMPLETED",
+      "started_at": "2026-09-07T10:00:00+09:00",
+      "ended_at": "2026-09-07T10:31:40+09:00"
+    },
+    "summary": {
+      "is_valid": true,
+      "distance_m": 5000,
+      "moving_time_s": 1800,
+      "total_time_s": 1900,
+      "avg_pace_sec_per_km": null,
+      "verdict": null,
+      "confirmed_at": "2026-09-15T09:59:00+09:00"
+    },
+    "heart_rate_summary": {
+      "avg_bpm": 145,
+      "max_bpm": 170,
+      "first_half_avg_bpm": 140,
+      "second_half_avg_bpm": null
+    },
+    "splits": [
+      {
+        "split_no": 1,
+        "split_distance_m": 1000,
+        "duration_s": 360,
+        "pace_sec_per_km": 360
+      },
+      {
+        "split_no": 2,
+        "split_distance_m": 1000,
+        "duration_s": 360,
+        "pace_sec_per_km": 360
+      },
+      {
+        "split_no": 3,
+        "split_distance_m": 1000,
+        "duration_s": 360,
+        "pace_sec_per_km": 360
+      },
+      {
+        "split_no": 4,
+        "split_distance_m": 1000,
+        "duration_s": 360,
+        "pace_sec_per_km": 360
+      },
+      {
+        "split_no": 5,
+        "split_distance_m": 1000,
+        "duration_s": 360,
+        "pace_sec_per_km": 360
+      }
+    ]
+  },
+  {
+    "schema_version": 1,
+    "event_id": "00000000-0000-0000-0000-0000000027d9",
+    "revision": 1,
+    "emitted_at": "2026-09-15T10:00:00+09:00",
+    "session": {
+      "id": 102,
+      "session_uuid": "00000000-0000-0000-0000-000000000066",
+      "user_id": 7,
+      "run_type": "TARGET",
+      "status": "COMPLETED",
+      "started_at": "2026-09-13T14:30:00Z",
+      "ended_at": "2026-09-13T14:51:40Z"
+    },
+    "summary": {
+      "is_valid": true,
+      "distance_m": 3000,
+      "moving_time_s": 1200,
+      "total_time_s": 1300,
+      "avg_pace_sec_per_km": null,
+      "verdict": null,
+      "confirmed_at": "2026-09-15T09:59:00+09:00"
+    },
+    "heart_rate_summary": null,
+    "splits": []
+  },
+  {
+    "schema_version": 1,
+    "event_id": "00000000-0000-0000-0000-000000002776",
+    "revision": 2,
+    "emitted_at": "2026-09-15T10:00:00+09:00",
+    "session": {
+      "id": 101,
+      "session_uuid": "00000000-0000-0000-0000-000000000065",
+      "user_id": 7,
+      "run_type": "TARGET",
+      "status": "COMPLETED",
+      "started_at": "2026-09-07T10:00:00+09:00",
+      "ended_at": "2026-09-07T10:31:40+09:00"
+    },
+    "summary": {
+      "is_valid": true,
+      "distance_m": 6000,
+      "moving_time_s": 2100,
+      "total_time_s": 2200,
+      "avg_pace_sec_per_km": null,
+      "verdict": null,
+      "confirmed_at": "2026-09-15T09:59:00+09:00"
+    },
+    "heart_rate_summary": {
+      "avg_bpm": 145,
+      "max_bpm": 170,
+      "first_half_avg_bpm": 140,
+      "second_half_avg_bpm": null
+    },
+    "splits": []
+  },
+  {
+    "schema_version": 1,
+    "event_id": "00000000-0000-0000-0000-00000000283d",
+    "revision": 1,
+    "emitted_at": "2026-09-15T10:00:00+09:00",
+    "session": {
+      "id": 103,
+      "session_uuid": "00000000-0000-0000-0000-000000000067",
+      "user_id": 7,
+      "run_type": "TARGET",
+      "status": "COMPLETED",
+      "started_at": "2026-09-13T15:00:00Z",
+      "ended_at": "2026-09-13T15:14:10Z"
+    },
+    "summary": {
+      "is_valid": true,
+      "distance_m": 2000,
+      "moving_time_s": 800,
+      "total_time_s": 850,
+      "avg_pace_sec_per_km": null,
+      "verdict": null,
+      "confirmed_at": "2026-09-15T09:59:00+09:00"
+    },
+    "heart_rate_summary": {
+      "avg_bpm": 145,
+      "max_bpm": 170,
+      "first_half_avg_bpm": 140,
+      "second_half_avg_bpm": null
+    },
+    "splits": []
+  },
+  {
+    "schema_version": 1,
+    "event_id": "00000000-0000-0000-0000-0000000028a1",
+    "revision": 1,
+    "emitted_at": "2026-09-15T10:00:00+09:00",
+    "session": {
+      "id": 104,
+      "session_uuid": "00000000-0000-0000-0000-000000000068",
+      "user_id": 8,
+      "run_type": "TARGET",
+      "status": "COMPLETED",
+      "started_at": "2026-09-07T10:00:00+09:00",
+      "ended_at": "2026-09-07T10:31:40+09:00"
+    },
+    "summary": {
+      "is_valid": false,
+      "distance_m": 1000,
+      "moving_time_s": 400,
+      "total_time_s": 450,
+      "avg_pace_sec_per_km": null,
+      "verdict": null,
+      "confirmed_at": "2026-09-15T09:59:00+09:00"
+    },
+    "heart_rate_summary": {
+      "avg_bpm": 145,
+      "max_bpm": 170,
+      "first_half_avg_bpm": 140,
+      "second_half_avg_bpm": null
+    },
+    "splits": []
+  },
+  {
+    "schema_version": 1,
+    "event_id": "00000000-0000-0000-0000-000000002905",
+    "revision": 1,
+    "emitted_at": "2026-09-15T10:00:00+09:00",
+    "session": {
+      "id": 105,
+      "session_uuid": "00000000-0000-0000-0000-000000000069",
+      "user_id": 7,
+      "run_type": "TEST",
+      "status": "COMPLETED",
+      "started_at": "2026-09-07T10:00:00+09:00",
+      "ended_at": "2026-09-07T10:31:40+09:00"
+    },
+    "summary": {
+      "is_valid": true,
+      "distance_m": 1000,
+      "moving_time_s": 360,
+      "total_time_s": 360,
+      "avg_pace_sec_per_km": null,
+      "verdict": null,
+      "confirmed_at": "2026-09-15T09:59:00+09:00"
+    },
+    "heart_rate_summary": {
+      "avg_bpm": 145,
+      "max_bpm": 170,
+      "first_half_avg_bpm": 140,
+      "second_half_avg_bpm": null
+    },
+    "splits": []
+  },
+  {
+    "schema_version": 1,
+    "event_id": "00000000-0000-0000-0000-00000000296a",
+    "revision": 2,
+    "emitted_at": "2026-09-15T10:00:00+09:00",
+    "session": {
+      "id": 106,
+      "session_uuid": "00000000-0000-0000-0000-00000000006a",
+      "user_id": 8,
+      "run_type": "TARGET",
+      "status": "COMPLETED",
+      "started_at": "2026-09-14T10:00:00+09:00",
+      "ended_at": "2026-09-14T10:10:50+09:00"
+    },
+    "summary": {
+      "is_valid": true,
+      "distance_m": 1600,
+      "moving_time_s": 600,
+      "total_time_s": 650,
+      "avg_pace_sec_per_km": null,
+      "verdict": null,
+      "confirmed_at": "2026-09-15T09:59:00+09:00"
+    },
+    "heart_rate_summary": {
+      "avg_bpm": 145,
+      "max_bpm": 170,
+      "first_half_avg_bpm": 140,
+      "second_half_avg_bpm": null
+    },
+    "splits": []
+  },
+  {
+    "schema_version": 1,
+    "event_id": "00000000-0000-0000-0000-000000002969",
+    "revision": 1,
+    "emitted_at": "2026-09-15T10:00:00+09:00",
+    "session": {
+      "id": 106,
+      "session_uuid": "00000000-0000-0000-0000-00000000006a",
+      "user_id": 8,
+      "run_type": "TARGET",
+      "status": "COMPLETED",
+      "started_at": "2026-09-07T10:00:00+09:00",
+      "ended_at": "2026-09-07T10:31:40+09:00"
+    },
+    "summary": {
+      "is_valid": true,
+      "distance_m": 1500,
+      "moving_time_s": 500,
+      "total_time_s": 550,
+      "avg_pace_sec_per_km": null,
+      "verdict": null,
+      "confirmed_at": "2026-09-15T09:59:00+09:00"
+    },
+    "heart_rate_summary": {
+      "avg_bpm": 145,
+      "max_bpm": 170,
+      "first_half_avg_bpm": 140,
+      "second_half_avg_bpm": null
+    },
+    "splits": []
+  },
+  {
+    "schema_version": 1,
+    "event_id": "00000000-0000-0000-0000-000000002776",
+    "revision": 2,
+    "emitted_at": "2026-09-15T10:00:00+09:00",
+    "session": {
+      "id": 101,
+      "session_uuid": "00000000-0000-0000-0000-000000000065",
+      "user_id": 7,
+      "run_type": "TARGET",
+      "status": "COMPLETED",
+      "started_at": "2026-09-07T10:00:00+09:00",
+      "ended_at": "2026-09-07T10:31:40+09:00"
+    },
+    "summary": {
+      "is_valid": true,
+      "distance_m": 6000,
+      "moving_time_s": 2100,
+      "total_time_s": 2200,
+      "avg_pace_sec_per_km": null,
+      "verdict": null,
+      "confirmed_at": "2026-09-15T09:59:00+09:00"
+    },
+    "heart_rate_summary": {
+      "avg_bpm": 145,
+      "max_bpm": 170,
+      "first_half_avg_bpm": 140,
+      "second_half_avg_bpm": null
+    },
+    "splits": []
+  },
+  {
+    "schema_version": 1,
+    "event_id": "00000000-0000-0000-0000-000000002775",
+    "revision": 1,
+    "emitted_at": "2026-09-15T10:00:00+09:00",
+    "session": {
+      "id": 101,
+      "session_uuid": "00000000-0000-0000-0000-000000000065",
+      "user_id": 7,
+      "run_type": "TARGET",
+      "status": "COMPLETED",
+      "started_at": "2026-09-07T10:00:00+09:00",
+      "ended_at": "2026-09-07T10:31:40+09:00"
+    },
+    "summary": {
+      "is_valid": true,
+      "distance_m": 5000,
+      "moving_time_s": 1800,
+      "total_time_s": 1900,
+      "avg_pace_sec_per_km": null,
+      "verdict": null,
+      "confirmed_at": "2026-09-15T09:59:00+09:00"
+    },
+    "heart_rate_summary": {
+      "avg_bpm": 145,
+      "max_bpm": 170,
+      "first_half_avg_bpm": 140,
+      "second_half_avg_bpm": null
+    },
+    "splits": [
+      {
+        "split_no": 1,
+        "split_distance_m": 1000,
+        "duration_s": 360,
+        "pace_sec_per_km": 360
+      },
+      {
+        "split_no": 2,
+        "split_distance_m": 1000,
+        "duration_s": 360,
+        "pace_sec_per_km": 360
+      },
+      {
+        "split_no": 3,
+        "split_distance_m": 1000,
+        "duration_s": 360,
+        "pace_sec_per_km": 360
+      },
+      {
+        "split_no": 4,
+        "split_distance_m": 1000,
+        "duration_s": 360,
+        "pace_sec_per_km": 360
+      },
+      {
+        "split_no": 5,
+        "split_distance_m": 1000,
+        "duration_s": 360,
+        "pace_sec_per_km": 360
+      }
+    ]
+  }
+]

@@ -1,0 +1,59 @@
+services:
+  report-worker:
+    image: "${WORKER_IMAGE:?WORKER_IMAGE is required}"
+    restart: unless-stopped
+
+    environment:
+      SPRING_PROFILES_ACTIVE: "service-worker-dev"
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=60.0 -XX:+ExitOnOutOfMemoryError"
+
+      PACEON_WORKER_JDBC_URL: "jdbc:postgresql://${POSTGRES_HOST:-postgres}:${POSTGRES_PORT:-5432}/${POSTGRES_DB:?POSTGRES_DB is required}"
+      PACEON_WORKER_DB_ALLOWED_HOSTS: "${POSTGRES_HOST:-postgres}"
+      PACEON_WORKER_DB_USER: "${POSTGRES_USER:?POSTGRES_USER is required}"
+      PACEON_WORKER_DB_PASSWORD: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}"
+
+      PACEON_WORKER_MODEL_ORIGIN: "${PACEON_MODEL_SERVICE_URL:?PACEON_MODEL_SERVICE_URL is required}"
+      PACEON_WORKER_MODEL_ALLOWED_HOSTS: "${PACEON_WORKER_MODEL_ALLOWED_HOSTS:?PACEON_WORKER_MODEL_ALLOWED_HOSTS is required}"
+      PACEON_WORKER_MODEL_REQUIRE_HTTPS: "${PACEON_WORKER_MODEL_REQUIRE_HTTPS:-false}"
+      PACEON_WORKER_MODEL_ANALYSIS_TIMEOUT_SECONDS: "${PACEON_WORKER_MODEL_ANALYSIS_TIMEOUT_SECONDS:-90}"
+      PACEON_WORKER_ANALYSIS_RETRY_BACKOFF_MS: "${PACEON_WORKER_ANALYSIS_RETRY_BACKOFF_MS:-30000}"
+      PACEON_MODEL_SERVICE_TOKEN: "${PACEON_MODEL_SERVICE_TOKEN:?PACEON_MODEL_SERVICE_TOKEN is required}"
+
+      PACEON_WORKER_KAFKA_BOOTSTRAP: "${KAFKA_BOOTSTRAP_SERVERS:?KAFKA_BOOTSTRAP_SERVERS is required}"
+      PACEON_WORKER_REPORT_TOPIC: "${RUN_REPORT_READY_TOPIC:?RUN_REPORT_READY_TOPIC is required}"
+      PACEON_WORKER_POLL_MS: "${PACEON_WORKER_POLL_MS:-5000}"
+      PACEON_WORKER_TZ_OFFSET_MIN: "${PACEON_WORKER_TZ_OFFSET_MIN:-540}"
+      PACEON_WORKER_READY_FILE: "/tmp/paceon-worker-ready"
+
+    networks:
+      - paceon-service-net
+
+    mem_limit: "1g"
+    mem_reservation: "384m"
+    cpus: "0.75"
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /tmp/paceon-worker-ready && kill -0 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 30s
+
+    stop_grace_period: 30s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  paceon-service-net:
+    name: "${PACEON_NETWORK:?PACEON_NETWORK is required}"
+    external: true

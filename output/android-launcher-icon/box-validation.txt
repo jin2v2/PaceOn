@@ -1,0 +1,1 @@
+512x512; 32-bit RGBA PNG; sRGB; 334517 bytes (326.7 KiB); outer corner alpha=0; illustration center alpha=254; source art bounds={X=57,Y=44,Width=1160,Height=1179}

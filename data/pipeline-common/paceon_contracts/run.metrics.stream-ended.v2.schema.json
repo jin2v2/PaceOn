@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paceon.example/schemas/http/run.metrics.stream-ended.v2.json",
+  "title": "RUN_METRICS_STREAM_ENDED schemaVersion 2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "schemaVersion", "clientRunId", "totalSampleCount", "lastSequence"],
+  "properties": {
+    "type": {"const": "RUN_METRICS_STREAM_ENDED"},
+    "schemaVersion": {"const": 2},
+    "clientRunId": {"type": "string", "format": "uuid"},
+    "totalSampleCount": {"type": "integer", "minimum": 0},
+    "lastSequence": {"type": "integer", "minimum": 0}
+  }
+}

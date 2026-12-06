@@ -1,0 +1,17 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="362" height="252" viewBox="0 0 362 252" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Coach bubble / Pixel outline" filter="url(#filter0_d_0_57)">
+<path d="M18 6H344V14H352V194H344V202H98V210H90V218H82V226H74V234H66V202H18V194H10V14H18V6Z" fill="white"/>
+<path d="M347 3V11H355V197H347V205H101V213H93V221H85V229H77V237H63V205H15V197H7V11H15V3H347Z" stroke="#C4C7D4" stroke-opacity="0.75" stroke-width="6"/>
+</g>
+<defs>
+<filter id="filter0_d_0_57" x="0" y="0" width="362" height="252" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feMorphology radius="4" operator="dilate" in="SourceAlpha" result="effect1_dropShadow_0_57"/>
+<feOffset dy="8"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.16 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_57"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_57" result="shape"/>
+</filter>
+</defs>
+</svg>

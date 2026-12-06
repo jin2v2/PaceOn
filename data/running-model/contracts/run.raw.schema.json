@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paceon.app/contracts/run.raw.schema.json",
+  "title": "run.raw",
+  "description": "Kafka run.raw (키 run_id). api-app 이 폰 묶음 수신 즉시, 검증 없이 발행. 소비: 데이터팀 싱크(→ 레이크).",
+  "type": "object",
+  "required": ["run_id", "user_id", "chunk_id", "seq_from", "seq_to", "messages", "received_at"],
+  "additionalProperties": false,
+  "properties": {
+    "run_id": { "type": "string" },
+    "user_id": { "type": "string" },
+    "chunk_id": { "type": "string", "description": "폰 묶음 멱등 키 (run_id, chunk_id)" },
+    "seq_from": { "type": "integer", "minimum": 0 },
+    "seq_to": { "type": "integer", "minimum": 0 },
+    "messages": { "type": "array", "items": { "$ref": "watch_message.schema.json" } },
+    "received_at": { "type": "integer", "description": "서버 수신 epoch ms (지연 측정 전용)" }
+  }
+}

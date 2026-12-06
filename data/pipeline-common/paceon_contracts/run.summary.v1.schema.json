@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paceon.local/contracts/run.summary.v1",
+  "title": "run.summary.v1 — local implementation baseline, pending backend agreement",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "event_id", "revision", "emitted_at", "session", "summary", "heart_rate_summary", "splits"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "event_id": {"$ref": "#/$defs/uuid"},
+    "revision": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+    "emitted_at": {"type": "string", "format": "date-time"},
+    "session": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "session_uuid", "user_id", "run_type", "status", "started_at", "ended_at"],
+      "properties": {
+        "id": {"type": "integer", "minimum": 1, "maximum": 9223372036854775807},
+        "session_uuid": {"$ref": "#/$defs/uuid"},
+        "user_id": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+        "run_type": {"enum": ["TEST", "TARGET"]},
+        "status": {"const": "COMPLETED"},
+        "started_at": {"type": "string", "format": "date-time"},
+        "ended_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "summary": {
+      "type": "object", "additionalProperties": false,
+      "required": ["is_valid", "distance_m", "total_time_s", "moving_time_s", "avg_pace_sec_per_km", "verdict", "confirmed_at"],
+      "properties": {
+        "is_valid": {"type": "boolean"},
+        "distance_m": {"$ref": "#/$defs/nonnegative_int"},
+        "total_time_s": {"$ref": "#/$defs/nonnegative_int"},
+        "moving_time_s": {"$ref": "#/$defs/nonnegative_int"},
+        "avg_pace_sec_per_km": {"anyOf": [{"$ref": "#/$defs/nonnegative_int"}, {"type": "null"}]},
+        "verdict": {"enum": ["COMFORTABLE", "APPROPRIATE", "OVERLOAD", null]},
+        "confirmed_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "heart_rate_summary": {
+      "anyOf": [
+        {"type": "null"},
+        {"type": "object", "additionalProperties": false,
+         "required": ["avg_bpm", "max_bpm", "first_half_avg_bpm", "second_half_avg_bpm"],
+         "properties": {
+           "avg_bpm": {"$ref": "#/$defs/bpm"},
+           "max_bpm": {"$ref": "#/$defs/bpm"},
+           "first_half_avg_bpm": {"anyOf": [{"$ref": "#/$defs/bpm"}, {"type": "null"}]},
+           "second_half_avg_bpm": {"anyOf": [{"$ref": "#/$defs/bpm"}, {"type": "null"}]}
+         }}
+      ]
+    },
+    "splits": {
+      "type": "array", "maxItems": 32768,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["split_no", "split_distance_m", "duration_s", "pace_sec_per_km"],
+        "properties": {
+          "split_no": {"type": "integer", "minimum": 0, "maximum": 32767},
+          "split_distance_m": {"$ref": "#/$defs/nonnegative_int"},
+          "duration_s": {"$ref": "#/$defs/nonnegative_int"},
+          "pace_sec_per_km": {"$ref": "#/$defs/nonnegative_int"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "uuid": {"type": "string", "format": "uuid", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+    "nonnegative_int": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+    "bpm": {"type": "integer", "minimum": 1, "maximum": 32767}
+  }
+}

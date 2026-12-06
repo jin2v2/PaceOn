@@ -1,0 +1,24 @@
+[
+  {
+    "file": "rabbit-transparent-512.png",
+    "width": 512,
+    "height": 512,
+    "format": "32-bit RGBA PNG",
+    "colorSpace": "sRGB",
+    "bytes": 175842,
+    "kilobytes": 171.7,
+    "cornerAlpha": 0,
+    "under1MB": true
+  },
+  {
+    "file": "google-play-icon-512.png",
+    "width": 512,
+    "height": 512,
+    "format": "32-bit RGBA PNG",
+    "colorSpace": "sRGB",
+    "bytes": 169104,
+    "kilobytes": 165.1,
+    "cornerAlpha": 255,
+    "under1MB": true
+  }
+]

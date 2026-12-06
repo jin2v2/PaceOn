@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paceon.app/contracts/watch_message.schema.json",
+  "title": "WatchMessage",
+  "description": "갤럭시 워치 앱 → 폰 → api-app 메시지 원문 (모델 스펙 v0.2 §2.1/§2.5). 필드별 sampledAt 이 진실, sentAt 은 지연 측정용.",
+  "type": "object",
+  "required": ["sessionId", "sequence", "sentAt", "state"],
+  "additionalProperties": true,
+  "properties": {
+    "sessionId": { "type": "string", "description": "run_id 와 1:1" },
+    "sequence": { "type": "integer", "minimum": 0, "description": "연속성 검사. 유실 비율 > 5% → transport_quality_low" },
+    "sentAt": { "type": "integer", "description": "epoch ms" },
+    "state": {
+      "type": "string",
+      "enum": ["PREPARING", "USER_STARTING", "ACTIVE", "USER_PAUSING", "USER_PAUSED", "USER_RESUMING",
+               "AUTO_PAUSING", "AUTO_PAUSED", "AUTO_RESUMING", "ENDING", "ENDED"]
+    },
+    "heartRate": {
+      "type": ["object", "null"],
+      "required": ["value", "sampledAt"],
+      "properties": {
+        "value": { "type": "integer" },
+        "sampledAt": { "type": "integer", "description": "직전과 같으면 hr_stale" },
+        "status": { "type": "string", "description": "(권고 추가) 센서 접촉 상태" }
+      }
+    },
+    "pace": {
+      "type": ["object", "null"],
+      "required": ["secondsPerKm", "sampledAt"],
+      "properties": { "secondsPerKm": { "type": "number" }, "sampledAt": { "type": "integer" } }
+    },
+    "speed": {
+      "type": ["object", "null"],
+      "required": ["metersPerSecond", "sampledAt"],
+      "properties": { "metersPerSecond": { "type": "number" }, "sampledAt": { "type": "integer" } }
+    },
+    "distance": {
+      "type": ["object", "null"],
+      "required": ["meters", "calculatedAt"],
+      "properties": {
+        "meters": { "type": "number", "description": "누적" },
+        "calculatedAt": { "type": "integer", "description": "메시지 대표 시각 1순위" },
+        "source": { "type": "string", "enum": ["gps", "steps", "phone"], "description": "(권고 추가)" }
+      }
+    },
+    "cadence": {
+      "type": ["object", "null"],
+      "properties": { "stepsPerMinute": { "type": "number" }, "sampledAt": { "type": "integer" } },
+      "description": "(권고 추가) 케이던스 락 탐지"
+    },
+    "altitude": {
+      "type": ["object", "null"],
+      "properties": { "meters": { "type": "number" }, "sampledAt": { "type": "integer" } },
+      "description": "(권고 추가) 언덕 보정"
+    }
+  }
+}
