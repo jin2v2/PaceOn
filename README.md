@@ -9,9 +9,16 @@
 🏆 **삼성 청년 SW · AI 아카데미(SSAFY) 15기 특화 프로젝트 우수상**<br>
 2026.08 – 2026.09　·　6인 팀 ISIXS
 
-[서비스 소개](#서비스-소개) · [서비스 화면](#서비스-화면) · [포포의 음성 안내](#포포의-음성-안내) · [시스템 아키텍처](#시스템-아키텍처) · [팀 구성](#팀-구성) · [개인 기여](#개인-기여) · [문제 해결](#문제-해결)
+**러닝 원본 수집부터 맞춤 훈련 추천까지**　Kafka · HDFS · Python · Java
+
+[서비스 소개](#서비스-소개) · [서비스 화면](#서비스-화면) · [기술 스택](#기술-스택) · [시스템 아키텍처](#시스템-아키텍처) · [팀 구성](#팀-구성) · [개인 기여](#개인-기여) · [문제 해결](#문제-해결) · [실행과 검증](#실행과-검증)
 
 </div>
+
+[**최상진의 담당 업무**](#개인-기여)　팀장 · 기획 · 데이터 파이프라인 · 훈련 추천
+
+> **분석 한 건이 실패해도 나머지 러닝은 처리하도록 개선했습니다.**<br>
+> 개발용 Python 워커에서 100건 중 50번째 작업에 오류를 넣어 비교했습니다. 로컬 실험에서 첫 처리 주기에 발행한 정상 결과가 [**49건에서 99건**](#문제-해결)으로 늘었습니다.
 
 ## 서비스 소개
 
@@ -21,12 +28,10 @@
   <thead><tr><th width="200">러너의 고민</th><th>Pace On에서 할 수 있는 일</th></tr></thead>
   <tbody>
     <tr><td><strong>출발 전</strong><br>어느 속도로 뛸까?</td><td>세 번의 러닝 테스트로 수행 수준을 파악합니다. 오늘 달릴 시간과 강도를 고르면 구간별 목표 페이스를 제안합니다.</td></tr>
-    <tr><td><strong>달리는 중</strong><br>지금 페이스는 어떨까?</td><td>워치가 거리와 심박을 측정하면 휴대폰에서 포포가 구간 기록을 읽어 줍니다. 메트로놈을 켜고 원하는 박자에 발걸음을 맞출 수도 있습니다.</td></tr>
+    <tr><td><strong>달리는 중</strong><br>지금 페이스는 어떨까?</td><td>워치가 거리와 심박을 측정하면 휴대폰에서 <a href="#포포의-음성-안내">포포가 구간 기록을 읽어 줍니다.</a> 메트로놈을 켜고 원하는 박자에 발걸음을 맞출 수도 있습니다.</td></tr>
     <tr><td><strong>달린 뒤</strong><br>다음엔 어떻게 뛸까?</td><td>목표와 실제 페이스, 심박 변화를 그래프로 비교합니다. AI 해설로 오늘의 기록을 이해하고 다음 훈련을 선택합니다.</td></tr>
   </tbody>
 </table>
-
-[**최상진의 담당 업무 보기 →**](#개인-기여)　팀장 · 기획 · 데이터 파이프라인 · 훈련 추천
 
 ## 서비스 화면
 
@@ -64,13 +69,19 @@
 
 ## 포포의 음성 안내
 
+포포는 러너가 설정한 거리마다 누적 거리와 구간 페이스, 운동 시간을 읽어 줍니다. 유효한 심박 기록이 있으면 구간 평균 심박수도 안내합니다.
+
+팀이 실시간 음성 합성을 시험했을 때 평균 **19초**가 걸렸습니다. 1km를 6분에 달리면 약 53m를 더 이동하는 시간입니다. 그래서 Qwen3-TTS로 [음성 클립 1,290개](models/voice-build/README_voice.md)를 미리 만들어 앱에 담았습니다. 러닝 중에는 휴대폰이 워치 기록으로 페이스를 계산하고 안내 시점에 맞춰 기기에 저장한 음성을 재생합니다.
+
+<details>
+<summary><strong>음성 안내 예시와 거리 설정, 재연결 처리 보기</strong></summary>
+
 <table>
   <tr>
     <td width="205" align="center"><a href="apps/mobile/test/goldens/settings_audio.png"><img src="apps/mobile/test/goldens/settings_audio.png" width="178" alt="1km마다 거리 음성 안내를 받도록 설정한 화면" /></a></td>
     <td valign="middle">
       <strong>1km를 6분 15초에 달렸다면</strong>
       <p>“일킬로미터 달렸어.”<br>“방금 페이스는 육분 십오초야. 지금처럼 가자.”</p>
-      <p>화면을 보지 않아도 설정한 거리마다 포포가 누적 거리를 알려 줍니다. 이어서 구간 페이스와 누적 운동 시간을 읽고, 유효한 심박 기록이 있으면 구간 평균 심박수도 안내합니다.</p>
       <ul>
         <li><strong>거리 안내</strong>는 기본 1km 간격이며 2·3·5km로 바꾸거나 끌 수 있습니다.</li>
         <li><strong>시작·수동 일시정지·재개·종료</strong> 안내는 거리 설정과 별도로 들을 수 있습니다.</li>
@@ -80,15 +91,11 @@
   </tr>
 </table>
 
-### 음성은 미리 만들고, 안내할 순간은 휴대폰이 판단합니다
-
-팀이 안내 문장을 실시간으로 합성해 보니 음성이 나오기까지 **평균 19초**가 걸렸습니다. 1km를 6분에 달리는 러너라면 그동안 약 53m를 더 이동합니다. 거리 안내가 필요한 순간에 맞춰 재생하기 위해 포포의 목소리를 미리 만들어 앱에 담았습니다.
-
-1. **앱을 빌드하기 전**에 Qwen3-TTS로 포포의 음색을 정하고 안내 문장을 생성했습니다. 음량을 맞춘 뒤 Opus로 압축한 [음성 클립 1,290개](models/voice-build/README_voice.md)를 준비했습니다.
-2. **러닝 중**에는 Android 앱이 워치에서 받은 거리와 활동 시간으로 구간 페이스를 계산하고 기기에 저장된 문장을 골라 재생합니다. 음성 합성을 위해 서버에 접속할 필요가 없습니다.
-3. **재연결 후**에는 지난 구간의 원본을 동기화하더라도 이미 지나간 거리 안내를 몰아서 재생하지 않습니다.
+휴대폰과 워치가 다시 연결되면 지난 구간의 원본을 동기화하되, 지나간 거리 안내를 몰아서 재생하지 않습니다.
 
 [거리 통과 판정](apps/mobile/android/app/src/main/kotlin/com/isixs/paceon/audio/DistanceReminderGate.kt) · [음성 클립 선택](apps/mobile/android/app/src/main/kotlin/com/isixs/paceon/audio/RunningVoicePack.kt) · [재생과 메트로놈 제어](apps/mobile/android/app/src/main/kotlin/com/isixs/paceon/audio/RunningAudioService.kt) · [중복·재연결 테스트](apps/mobile/android/app/src/test/kotlin/com/isixs/paceon/audio/DistanceReminderGateTest.kt)
+
+</details>
 
 ## 기술 스택
 
@@ -104,9 +111,24 @@
 
 [![워치와 휴대폰 간 데이터 동기화, Spring Boot API와 저장소, Java 워커와 Python 모델, 원본 보관 및 AI 해설 흐름](assets/readme/system-overview.png)](assets/readme/system-overview.png)
 
+### 서비스에서 처리한 데이터와 별도로 검증한 작업
+
+| 구분 | 처리 방식 |
+| --- | --- |
+| **서비스 · 운동 분석과 추천** | [Java 워커](backend/worker-app/WORKER-ONLY-PIPELINE.md)가 PostgreSQL에서 종료된 러닝을 읽고 [Python 모델](data/model-service/paceon_model_service/service_analysis.py)에 계산을 요청합니다. Java 워커가 결과를 검증해 저장하고 Kafka로 완료를 알립니다. |
+| **서비스 · 주간 리포트** | 앱이 조회하는 통계는 [주간 리포트 서비스](backend/api-app/src/main/java/com/isixs/paceon/api/report/service/WeeklyReportService.java)가 PostgreSQL에 저장된 러닝 결과로 계산합니다. |
+| **개발 실험 · 장애 격리** | [파일 기반 Python 워커](data/analysis-worker/README.md)에서 모델 오류가 다음 작업에 미치는 영향을 비교했습니다. 상단의 49건과 99건은 이 실험에서 발행한 결과 수입니다. |
+| **검증 배치 · 주간 집계** | [로컬 PySpark](data/spark/paceon_spark/weekly.py)로 종료 요약 샘플을 집계해 날짜 정정이나 원본 재전송이 주간 거리에 어떻게 반영되는지 확인했습니다. |
+
+<details>
+<summary><strong>워치 동기화, 원본 보관, AI 해설과 서버 배치 보기</strong></summary>
+
 - **워치와 휴대폰**은 [두 경로로 센서 데이터를 전달](apps/watch/app/src/main/kotlin/com/isixs/paceon/watch/sync/WearDataLayerClient.kt)합니다. 화면은 `MessageClient`로 즉시 갱신하고, 원본은 `DataClient`에 보관한 뒤 휴대폰의 Room DB에 저장이 끝나면 전송 항목을 정리합니다.
-- **운동이 끝나면** Java 워커가 PostgreSQL에서 종료된 러닝을 읽고 Python 모델에 분석을 요청합니다. 결과를 저장하고 Kafka로 완료를 알리면 AI 해설과 배지 처리가 이어집니다. [AI 해설 검증기](backend/api-app/src/main/java/com/isixs/paceon/api/aicomment/service/CommentResponseValidator.java)는 분석 자료에 없는 숫자가 설명에 섞이는지 확인합니다.
+- **원본 보관**　서버가 Kafka로 전달한 러닝 배치를 [수집기가 검증하고 HDFS에 저장](data/README.raw-run.md)합니다.
+- **AI 해설과 배지**　분석 완료 이벤트를 받아 처리합니다. [AI 해설 검증기](backend/api-app/src/main/java/com/isixs/paceon/api/aicomment/service/CommentResponseValidator.java)는 분석 자료에 없는 숫자가 설명에 섞이는지 확인합니다.
 - **서버 구성**은 사용자 요청과 데이터 처리에 맞춰 나눴습니다. 원본 저장과 분석이 몰릴 때 로그인과 기록 조회에 미치는 영향을 줄이기 위해 API와 DB는 서비스 서버에, 모델 계산과 원본 보관은 데이터 서버에 배치했습니다. [서비스 배포](infrastructure/service-server/README.md) · [데이터 처리 환경](infrastructure/data-server/README.md)
+
+</details>
 
 ## 팀 구성
 
@@ -144,7 +166,7 @@
     </tr>
     <tr>
       <td align="center"><a href="data/analysis-worker/paceon_analysis/worker.py">장애 대응</a></td>
-      <td>모델 오류가 난 작업만 격리했습니다. 로컬 실험에서 작업 100건 중 50번째에 오류를 넣었을 때 첫 처리 주기에 발행한 결과가 <strong>49건에서 99건</strong>으로 늘었습니다.</td>
+      <td>개발용 Python 워커에서 모델 계산 오류가 난 작업만 격리하고, 저장소 입출력 오류는 다음 처리 주기에 재시도하도록 구분했습니다.</td>
     </tr>
     <tr>
       <td align="center"><a href="data/running-model/src/running_model/session_builder.py">훈련 추천</a></td>
@@ -157,8 +179,6 @@
 
 <details>
 <summary><strong>데이터 처리 상세도와 저장·재처리 기준 펼치기</strong></summary>
-
-앱의 주간 리포트는 [PostgreSQL에 저장된 러닝 결과](backend/api-app/src/main/java/com/isixs/paceon/api/report/service/WeeklyReportService.java)를 조회합니다. PySpark 배치에서는 별도의 러닝 종료 요약 샘플로 정정과 재처리를 검증했습니다.
 
 [![① 워치와 모바일에서 전송한 기록을 Java 워커와 Python 모델이 분석해 PostgreSQL에 저장합니다. ② Kafka 원본은 HDFS에 보관합니다. ③ 종료 요약 샘플은 별도로 PySpark에서 집계합니다.](assets/readme/architecture.png)](assets/readme/architecture.png)
 
@@ -194,8 +214,6 @@ Kafka 오프셋을 먼저 확정하면 저장에 실패한 원본을 건너뛸 �
 
 같은 러닝 샘플의 이벤트 ID와 분석 차수를 바꿔 작업 100건을 구성했습니다. 지정한 순번에서만 `RuntimeError`를 발생시키고 첫 처리 주기에 로컬 발행 함수가 받은 결과를 셌습니다. 변경 후에는 장애 조건마다 서로 다른 결과 ID 99개를 확인했고, 다음 주기에 중복 발행은 없었습니다.
 
-이 실험은 개발용 Python 워커에서 수행했습니다. [서비스 연동 단계](backend/worker-app/WORKER-ONLY-PIPELINE.md)에서는 Java 워커가 입력 조회와 결과 저장을 담당합니다.
-
 </details>
 
 [작업별 예외 처리](data/analysis-worker/paceon_analysis/worker.py) · [실패 격리와 재시작 테스트](data/analysis-worker/tests/test_worker.py)
@@ -210,7 +228,7 @@ Kafka 오프셋을 먼저 확정하면 저장에 실패한 원본을 건너뛸 �
 | 정정 기록 | 월요일 00:00:00 | 3,900.5m | 다음 주에 **3,900.5m** 반영 |
 | 최초 기록 재전송 | 일요일 23:59:59 | 3,000m | 기존 집계 결과 재사용 |
 
-정정 전 기록을 지난주 합계에서 빼기 위해 전체 입력을 다시 집계했습니다. 대신 입력이 늘수록 계산 비용이 커집니다. 증분 집계로 전환할 때는 정정 전후의 두 주를 모두 갱신해야 합니다.
+정정 전 기록을 지난주 합계에서 빼기 위해 검증 배치에서 전체 입력을 다시 집계했습니다. 대신 입력이 늘수록 계산 비용이 커집니다. 증분 집계로 전환할 때는 정정 전후의 두 주를 모두 갱신해야 합니다.
 
 [최신 버전 선택과 집계](data/spark/paceon_spark/weekly.py) · [주차 이동과 재전송 테스트](data/pipeline-tests/test_weekly_runtime.py)
 
