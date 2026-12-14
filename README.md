@@ -1,23 +1,117 @@
 <div align="center">
 
-<img src="assets/popo.webp" width="72" alt="달리는 포포" />
+<img src="assets/popo.webp" width="84" alt="달리는 포포" />
 
 # Pace On
 
-**워치로 측정한 러닝 기록을 바탕으로 다음 훈련과 목표 페이스를 제안합니다.**
+**내게 맞는 페이스를 찾고, 달리는 동안 포포의 목소리로 확인하는 러닝 코치**
 
-🏆 삼성 청년 SW · AI 아카데미(SSAFY) 15기 특화 프로젝트 우수상  
-2026.08 – 2026.09　·　6인 팀 ISIXS　·　**최상진** · 팀장 · 기획 · 데이터 엔지니어링 · 훈련 추천
+🏆 **삼성 청년 SW · AI 아카데미(SSAFY) 15기 특화 프로젝트 우수상**<br>
+2026.08 – 2026.09　·　6인 팀 ISIXS
 
-<img src="assets/readme/python.png" height="22" alt="Python" /> <img src="assets/readme/apachekafka.png" height="22" alt="Apache Kafka" /> <img src="assets/readme/hadoop.png" height="22" alt="HDFS" /> <img src="assets/readme/apachespark.png" height="22" alt="PySpark" /> <img src="assets/readme/java.png" height="22" alt="Java" /> <img src="assets/readme/spring.png" height="22" alt="Spring Boot" /> <img src="assets/readme/postgresql.png" height="22" alt="PostgreSQL" />
-
-[개인 기여](#개인-기여)　·　[서비스 화면](#서비스-화면)　·　[시스템 아키텍처](#시스템-아키텍처)　·　[문제 해결](#문제-해결)　·　[팀 구성](#팀-구성)　·　[실행과 검증](#실행과-검증)
+[서비스 소개](#서비스-소개) · [서비스 화면](#서비스-화면) · [포포의 음성 안내](#포포의-음성-안내) · [시스템 아키텍처](#시스템-아키텍처) · [팀 구성](#팀-구성) · [개인 기여](#개인-기여) · [문제 해결](#문제-해결)
 
 </div>
 
+## 서비스 소개
+
+같은 **1km당 6분**도 누군가에게는 편하고, 누군가에게는 끝까지 유지하기 어려운 속도입니다. 저희 팀은 달리기 전, 달리는 중, 달린 뒤에 러너가 마주하는 세 가지 고민에서 출발했습니다.
+
+<table>
+  <thead><tr><th width="200">러너의 고민</th><th>Pace On에서 할 수 있는 일</th></tr></thead>
+  <tbody>
+    <tr><td><strong>출발 전</strong><br>어느 속도로 뛸까?</td><td>세 번의 러닝 테스트로 수행 수준을 파악합니다. 오늘 달릴 시간과 강도를 고르면 구간별 목표 페이스를 제안합니다.</td></tr>
+    <tr><td><strong>달리는 중</strong><br>지금 페이스는 어떨까?</td><td>워치가 거리와 심박을 측정하면 휴대폰에서 포포가 구간 기록을 읽어 줍니다. 메트로놈을 켜고 원하는 박자에 발걸음을 맞출 수도 있습니다.</td></tr>
+    <tr><td><strong>달린 뒤</strong><br>다음엔 어떻게 뛸까?</td><td>목표와 실제 페이스, 심박 변화를 그래프로 비교합니다. AI 해설로 오늘의 기록을 이해하고 다음 훈련을 선택합니다.</td></tr>
+  </tbody>
+</table>
+
+[**최상진의 담당 업무 보기 →**](#개인-기여)　팀장 · 기획 · 데이터 파이프라인 · 훈련 추천
+
+## 서비스 화면
+
+### 휴대폰에서 보는 한 번의 러닝
+
+| ① 훈련 계획 | ② 실시간 코칭 | ③ 러닝 기록 | ④ 구간 분석 |
+| :---: | :---: | :---: | :---: |
+| <a href="paceon-docs/store-assets/ko-KR/source/screens/02-plan.png"><img src="paceon-docs/store-assets/ko-KR/source/screens/02-plan.png" width="190" alt="준비 운동부터 마무리까지 구간별 목표 페이스와 심박" /></a> | <a href="paceon-docs/store-assets/ko-KR/source/screens/03-live.png"><img src="paceon-docs/store-assets/ko-KR/source/screens/03-live.png" width="190" alt="달리는 중 거리와 시간, 페이스, 심박을 표시하는 화면" /></a> | <a href="paceon-docs/store-assets/ko-KR/source/screens/04-record.png"><img src="paceon-docs/store-assets/ko-KR/source/screens/04-record.png" width="190" alt="4.8km 러닝의 페이스와 심박 그래프" /></a> | <a href="paceon-docs/store-assets/ko-KR/source/screens/05-analysis.png"><img src="paceon-docs/store-assets/ko-KR/source/screens/05-analysis.png" width="190" alt="훈련 구간별 목표 페이스와 실제 페이스 비교" /></a> |
+
+러닝을 마치면 사진에 경로와 기록 스티커를 붙여 저장할 수 있습니다. 같은 티어의 러너들과 주간 누적 거리를 비교하고, 활동 조건을 달성하면 배지를 받습니다.
+
+### 손목에서 확인하는 실시간 기록
+
+| 포포와 달리기 | 심박수 | 누적 거리 | 페이스 |
+| :---: | :---: | :---: | :---: |
+| <a href="paceon-docs/store-assets/ko-KR/watch/01-character.png"><img src="paceon-docs/store-assets/ko-KR/watch/01-character.png" width="190" alt="달리는 포포와 일시정지 버튼" /></a> | <a href="paceon-docs/store-assets/ko-KR/watch/02-heart-rate.png"><img src="paceon-docs/store-assets/ko-KR/watch/02-heart-rate.png" width="190" alt="워치에서 확인한 심박수 148bpm" /></a> | <a href="paceon-docs/store-assets/ko-KR/watch/03-distance.png"><img src="paceon-docs/store-assets/ko-KR/watch/03-distance.png" width="190" alt="워치의 누적 거리 1.23km" /></a> | <a href="paceon-docs/store-assets/ko-KR/watch/04-pace.png"><img src="paceon-docs/store-assets/ko-KR/watch/04-pace.png" width="190" alt="워치에 표시된 페이스 1km당 6분 15초" /></a> |
+
+워치에서 화면을 전환해 원하는 수치를 크게 보고, 손목에서 바로 운동을 일시정지할 수 있습니다. 워치와 휴대폰의 연결이 끊어지면 원본을 보관했다가 재연결 후 동기화합니다.
+
+## 포포의 음성 안내
+
+<table>
+  <tr>
+    <td width="205" align="center"><a href="apps/mobile/test/goldens/settings_audio.png"><img src="apps/mobile/test/goldens/settings_audio.png" width="178" alt="1km마다 거리 음성 안내를 받도록 설정한 화면" /></a></td>
+    <td valign="middle">
+      <strong>1km를 6분 15초에 달렸다면</strong>
+      <p>“일킬로미터 달렸어.”<br>“방금 페이스는 육분 십오초야. 지금처럼 가자.”</p>
+      <p>화면을 보지 않아도 설정한 거리마다 포포가 누적 거리를 알려 줍니다. 이어서 구간 페이스와 누적 운동 시간을 읽고, 유효한 심박 기록이 있으면 구간 평균 심박수도 안내합니다.</p>
+      <ul>
+        <li><strong>거리 안내</strong>는 기본 1km 간격이며 2·3·5km로 바꾸거나 끌 수 있습니다.</li>
+        <li><strong>시작·수동 일시정지·재개·종료</strong> 안내는 거리 설정과 별도로 들을 수 있습니다.</li>
+        <li><strong>메트로놈</strong>은 분당 120~200박으로 조절할 수 있고, 포포가 말하는 동안에는 잠시 음소거됩니다.</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+### 음성은 미리 만들고, 안내할 순간은 휴대폰이 판단합니다
+
+팀이 안내 문장을 실시간으로 합성해 보니 음성이 나오기까지 **평균 19초**가 걸렸습니다. 1km를 6분에 달리는 러너라면 그동안 약 53m를 더 이동합니다. 거리 안내가 필요한 순간에 맞춰 재생하기 위해 포포의 목소리를 미리 만들어 앱에 담았습니다.
+
+1. **앱을 빌드하기 전**에 Qwen3-TTS로 포포의 음색을 정하고 안내 문장을 생성했습니다. 음량을 맞춘 뒤 Opus로 압축한 [음성 클립 1,290개](models/voice-build/README_voice.md)를 준비했습니다.
+2. **러닝 중**에는 Android 앱이 워치에서 받은 거리와 활동 시간으로 구간 페이스를 계산하고 기기에 저장된 문장을 골라 재생합니다. 음성 합성을 위해 서버에 접속할 필요가 없습니다.
+3. **재연결 후**에는 지난 구간의 원본을 동기화하더라도 이미 지나간 거리 안내를 몰아서 재생하지 않습니다.
+
+[거리 통과 판정](apps/mobile/android/app/src/main/kotlin/com/isixs/paceon/audio/DistanceReminderGate.kt) · [음성 클립 선택](apps/mobile/android/app/src/main/kotlin/com/isixs/paceon/audio/RunningVoicePack.kt) · [재생과 메트로놈 제어](apps/mobile/android/app/src/main/kotlin/com/isixs/paceon/audio/RunningAudioService.kt) · [중복·재연결 테스트](apps/mobile/android/app/src/test/kotlin/com/isixs/paceon/audio/DistanceReminderGateTest.kt)
+
+## 기술 스택
+
+| 영역 | 주요 기술 | 역할 |
+| --- | --- | --- |
+| 앱 · 워치 | <img src="assets/readme/flutter.png" height="22" alt="Flutter" /> <img src="assets/readme/kotlin.png" height="22" alt="Kotlin" /> | Android 앱, Wear OS 운동 세션과 센서 연동 |
+| 백엔드 | <img src="assets/readme/java.png" height="22" alt="Java" /> <img src="assets/readme/spring.png" height="22" alt="Spring Boot" /> <img src="assets/readme/postgresql.png" height="22" alt="PostgreSQL" /> <img src="assets/readme/redis.png" height="22" alt="Redis" /> | 인증, 러닝 기록과 리포트 조회 |
+| 데이터 | <img src="assets/readme/python.png" height="22" alt="Python" /> <img src="assets/readme/apachekafka.png" height="22" alt="Apache Kafka" /> <img src="assets/readme/hadoop.png" height="22" alt="HDFS" /> <img src="assets/readme/apachespark.png" height="22" alt="PySpark" /> | 원본 보관, 집계 검증, 훈련 추천 |
+| 음성 · AI | Qwen3-TTS · Opus · GMS | 포포의 음성 제작과 운동 후 AI 해설 |
+| 배포 | <img src="assets/readme/nginx.png" height="22" alt="Nginx" /> <img src="assets/readme/docker.png" height="22" alt="Docker" /> <img src="assets/readme/gitlab.png" height="22" alt="GitLab CI/CD" /> | HTTPS 요청 전달, AWS Lightsail 서버별 배포 |
+
+## 시스템 아키텍처
+
+[![워치와 휴대폰 간 데이터 동기화, Spring Boot API와 저장소, Java 워커와 Python 모델, 원본 보관 및 AI 해설 흐름](assets/readme/system-overview.png)](assets/readme/system-overview.png)
+
+- **워치와 휴대폰**은 [두 경로로 센서 데이터를 전달](apps/watch/app/src/main/kotlin/com/isixs/paceon/watch/sync/WearDataLayerClient.kt)합니다. 화면은 `MessageClient`로 즉시 갱신하고, 원본은 `DataClient`에 보관한 뒤 휴대폰의 Room DB에 저장이 끝나면 전송 항목을 정리합니다.
+- **운동이 끝나면** Java 워커가 PostgreSQL에서 종료된 러닝을 읽고 Python 모델에 분석을 요청합니다. 결과를 저장하고 Kafka로 완료를 알리면 AI 해설과 배지 처리가 이어집니다. [AI 해설 검증기](backend/api-app/src/main/java/com/isixs/paceon/api/aicomment/service/CommentResponseValidator.java)는 분석 자료에 없는 숫자가 설명에 섞이는지 확인합니다.
+- **서버 구성**은 사용자 요청과 데이터 처리에 맞춰 나눴습니다. 원본 저장과 분석이 몰릴 때 로그인과 기록 조회에 미치는 영향을 줄이기 위해 API와 DB는 서비스 서버에, 모델 계산과 원본 보관은 데이터 서버에 배치했습니다. [서비스 배포](infrastructure/service-server/README.md) · [데이터 처리 환경](infrastructure/data-server/README.md)
+
+## 팀 구성
+
+| 이름 | 역할 | 주요 담당 업무 |
+| --- | --- | --- |
+| **최상진** | **팀장 · 기획 · 데이터** | **원본 수집, 주간 집계, 분석 워커, 초기 테스트 검증과 훈련 추천** |
+| 박재욱 | 데이터 · AI | AI 해설 생성과 응답 검증, 페이스·심박 그래프 |
+| 정시영 | 프론트엔드 | 워치 운동 세션, 모바일 러닝 기록과 동의 화면 |
+| 오현민 | 프론트엔드 | 온보딩, 랭킹·배지 화면, 코칭 음성 팩 연동 |
+| 장미지 | 백엔드 | 인증·회원 API, 러닝 랭킹, 티어 전환, DB 마이그레이션 |
+| 임건애 | 백엔드 · 인프라 | 러닝 배치 전송 API, 분석 재시도, 워커 배포와 배지 지급 연동 |
+
 ## 개인 기여
 
-**한 번의 달리기가 여러 번 전송돼도 기록은 한 번만 반영되도록** 수집과 집계를 구현했습니다. 팀장으로서 [코드 리뷰 양식](.gitlab/merge_request_templates/Default.md)을 만들고, 백엔드 팀과 [분석 결과와 훈련 추천 API의 입출력 규칙](data/model-service/BACKEND-HANDOFF.md)을 정리했습니다.
+### 팀장 · 기획 및 협업
+
+팀장으로서 기획 문서를 관리하고 [코드 리뷰 양식](.gitlab/merge_request_templates/Default.md)에 변경 이유와 테스트 방법을 함께 남기도록 했습니다. 백엔드 팀과는 [분석 결과와 훈련 추천 API의 입출력 규칙](data/model-service/BACKEND-HANDOFF.md)을 정리했습니다.
+
+초기 테스트에서 앱과 서버의 진행 상태가 달라졌을 때는 **어떤 기록을 완료로 볼지** 팀과 기준을 맞췄습니다. 저는 Python 모델의 기록 선택과 Java 워커의 저장 전 검증을 맡았습니다. 백엔드 팀은 [완료 판정](backend/api-app/src/main/java/com/isixs/paceon/api/testrun/service/InitialTestReadinessService.java)을 한곳에 모았고, 앱은 [서버가 알려 준 다음 단계](apps/mobile/lib/services/initial_test_progress.dart)를 우선 표시하도록 연결했습니다.
+
+### 데이터 파이프라인과 훈련 추천
 
 <table>
   <thead>
@@ -30,7 +124,7 @@
     </tr>
     <tr>
       <td align="center"><a href="data/spark/paceon_spark/weekly.py">주간 통계</a></td>
-      <td>PySpark로 러닝별 최신 기록을 먼저 고른 뒤 한국 시간 기준으로 집계했습니다. 시작일을 일요일에서 월요일로 정정하면 <strong>새 주에만 거리와 시간</strong>이 남습니다.</td>
+      <td>별도 검증 배치에서 PySpark로 러닝별 최신 기록을 먼저 고른 뒤 한국 시간 기준으로 집계했습니다. 시작일을 일요일에서 월요일로 정정하면 <strong>새 주에만 거리와 시간</strong>이 남습니다.</td>
     </tr>
     <tr>
       <td align="center"><a href="data/analysis-worker/paceon_analysis/worker.py">장애 대응</a></td>
@@ -43,15 +137,10 @@
   </tbody>
 </table>
 
-## 서비스 화면
+첫 20분 러닝에서 심박과 지속 능력을 확인하고, 6분·12분 러닝 기록으로 [수행 수준 지표인 VDOT](data/running-model/src/running_model/test_model.py)을 추정했습니다. 여기에 러너가 고른 시간과 강도를 반영해 준비 운동, 본 운동, 마무리 구간을 구성했습니다. 예를 들어 [운동 시간이 9분인 테스트](data/model-service/tests/test_prescription_api.py)에서는 요청한 고강도 훈련(Z5)을 소화하기에 시간이 짧아 편안한 강도(Z2)로 조정합니다.
 
-세 가지 러닝 테스트로 러너의 수행 수준을 파악합니다. 러너가 운동 시간과 강도를 고르면 구간별 목표를 제시하고, 운동을 마치면 목표와 실제 기록을 비교할 수 있습니다.
-
-| ① 훈련 계획 | ② 실시간 코칭 | ③ 러닝 기록 | ④ 구간 분석 |
-| :---: | :---: | :---: | :---: |
-| <a href="paceon-docs/store-assets/ko-KR/source/screens/02-plan.png"><img src="paceon-docs/store-assets/ko-KR/source/screens/02-plan.png" width="190" alt="준비 운동부터 마무리까지 구간별 목표 페이스와 심박" /></a> | <a href="paceon-docs/store-assets/ko-KR/source/screens/03-live.png"><img src="paceon-docs/store-assets/ko-KR/source/screens/03-live.png" width="190" alt="달리는 중 거리와 시간, 페이스, 심박을 표시하는 화면" /></a> | <a href="paceon-docs/store-assets/ko-KR/source/screens/04-record.png"><img src="paceon-docs/store-assets/ko-KR/source/screens/04-record.png" width="190" alt="4.8km 러닝의 페이스와 심박 그래프" /></a> | <a href="paceon-docs/store-assets/ko-KR/source/screens/05-analysis.png"><img src="paceon-docs/store-assets/ko-KR/source/screens/05-analysis.png" width="190" alt="훈련 구간별 목표 페이스와 실제 페이스 비교" /></a> |
-
-## 시스템 아키텍처
+<details>
+<summary><strong>데이터 처리 상세도와 저장·재처리 기준 펼치기</strong></summary>
 
 앱의 주간 리포트는 [PostgreSQL에 저장된 러닝 결과](backend/api-app/src/main/java/com/isixs/paceon/api/report/service/WeeklyReportService.java)를 조회합니다. PySpark 배치에서는 별도의 러닝 종료 요약 샘플로 정정과 재처리를 검증했습니다.
 
@@ -61,8 +150,7 @@
 
 입력이 그대로라면 분석 결과, 러너 상태, 발행할 이벤트를 한 트랜잭션에 저장합니다. DB 저장이 끝난 뒤 [이벤트 발행기](backend/worker-app/src/main/java/com/isixs/paceon/worker/service/ReportOutbox.java)가 Kafka에 완료를 알립니다. 발행에 실패하면 같은 이벤트 ID로 다시 시도합니다.
 
-<details>
-<summary>원본을 저장한 직후 수집기가 멈추면 어떻게 될까?</summary>
+**원본을 저장한 직후 수집기가 멈추면 어떻게 될까?**
 
 Kafka 오프셋을 먼저 확정하면 저장에 실패한 원본을 건너뛸 수 있습니다. 그래서 원본과 저장 명세를 기록한 뒤 오프셋을 확정했습니다. 그사이에 수집기가 멈춰 같은 배치를 다시 받아도 저장한 내용과 일치하면 중복으로 처리합니다. 같은 ID에 내용이 다르면 기존 원본을 유지하고 충돌 사유를 따로 기록합니다.
 
@@ -112,24 +200,19 @@ Kafka 오프셋을 먼저 확정하면 저장에 실패한 원본을 건너뛸 �
 
 ### 3. 첫 러닝을 마쳤는데 다음 테스트가 잠기는 문제
 
-첫 번째 20분 러닝을 마친 일부 사용자에게 다음 테스트가 열리지 않았습니다. 모델에는 첫 단계에서 초기화를 끝내는 분기가 있었지만, 개인별 페이스를 계산하려면 6분·12분 테스트 기록도 필요했습니다. 이 분기를 제거하고 각 테스트의 진행 상태와 개인화 훈련을 시작할 수 있는 상태를 구분했습니다.
+첫 러닝이 끝나면 일부 사용자의 다음 테스트가 잠겼습니다. 모델이 20분 러닝 하나로 초기화를 끝낼 수 있었기 때문입니다. 이 분기를 제거하고 **개별 테스트 완료**와 **개인화 훈련 준비 완료**를 구분했습니다.
 
 - **Python 모델**은 세 종류의 테스트가 모두 유효할 때 러너 상태를 생성합니다. 재시도에 실패해도 앞서 성공한 기록을 유지합니다.
 - **Java 워커**는 결과의 사용자 ID, 세 테스트의 완료 상태, 서로 다른 러닝 ID 세 개를 확인한 뒤 추천에 쓸 상태를 저장합니다.
-- **훈련 추천**은 사용 가능한 시간도 반영합니다. 예를 들어 9분 안에 고강도 훈련(Z5)을 구성하기 어려우면 편안한 강도(Z2)로 조정합니다.
+- **앱**은 서버가 반환한 다음 테스트를 안내합니다. 세 테스트를 모두 마쳐도 분석 결과가 준비될 때까지는 완료로 표시하지 않습니다.
 
-[테스트 상태 계산](data/model-service/paceon_model_service/test_status.py) · [저장 전 검증](backend/worker-app/src/main/java/com/isixs/paceon/worker/service/ServiceStateContract.java) · [재시도 테스트](data/model-service/tests/test_service_analysis.py) · [훈련 강도 조정 테스트](data/model-service/tests/test_prescription_api.py)
+[테스트 상태 계산](data/model-service/paceon_model_service/test_status.py) · [저장 전 검증](backend/worker-app/src/main/java/com/isixs/paceon/worker/service/ServiceStateContract.java) · [재시도 테스트](data/model-service/tests/test_service_analysis.py) · [워커 상태 검증 테스트](backend/worker-app/src/test/java/com/isixs/paceon/worker/service/ServiceStateContractTest.java)
 
-## 팀 구성
+## 회고와 개선 방향
 
-| 이름 | 역할 | 주요 담당 업무 |
-| --- | --- | --- |
-| **최상진** | **팀장 · 기획 · 데이터** | **원본 수집, 주간 집계, 분석 워커, 초기 테스트 검증과 훈련 추천** |
-| 박재욱 | 데이터 · AI | AI 해설 생성과 응답 검증, 페이스·심박 그래프 |
-| 정시영 | 프론트엔드 | 워치 운동 세션, 모바일 러닝 기록과 동의 화면 |
-| 오현민 | 프론트엔드 | 온보딩, 랭킹·배지 화면, 코칭 음성 팩 연동 |
-| 장미지 | 백엔드 | 인증·회원 API, 러닝 랭킹, 티어 전환, DB 마이그레이션 |
-| 임건애 | 백엔드 · 인프라 | 러닝 배치 전송 API, 분석 재시도, 워커 배포와 배지 지급 연동 |
+워치가 보낸 값은 즉시 보여 줘야 하지만, 운동이 끝난 뒤에는 누락과 정정까지 반영해 다시 계산할 수 있어야 했습니다. 팀원들과 화면 표시, 원본 저장, 분석 완료의 기준을 나눠 보니 연결이 끊기거나 분석이 늦어질 때 어느 단계부터 복구할지 명확해졌습니다.
+
+이번 주간 집계는 단일 HDFS DataNode와 로컬 Spark 환경에서 정합성을 검증했습니다. 다음에는 여러 노드에서 같은 입력을 재처리하며 처리량과 장애 복구 시간을 측정하고, 전체 재집계와 변경된 주만 다시 계산하는 방식의 비용을 비교하려 합니다.
 
 ## 실행과 검증
 
