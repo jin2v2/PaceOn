@@ -30,21 +30,37 @@
 
 ## 서비스 화면
 
-### 휴대폰에서 보는 한 번의 러닝
+### 러닝 테스트 3회 후, 휴대폰으로 보는 분석 리포트
 
-| ① 훈련 계획 | ② 실시간 코칭 | ③ 러닝 기록 | ④ 구간 분석 |
-| :---: | :---: | :---: | :---: |
-| <a href="paceon-docs/store-assets/ko-KR/source/screens/02-plan.png"><img src="paceon-docs/store-assets/ko-KR/source/screens/02-plan.png" width="190" alt="준비 운동부터 마무리까지 구간별 목표 페이스와 심박" /></a> | <a href="paceon-docs/store-assets/ko-KR/source/screens/03-live.png"><img src="paceon-docs/store-assets/ko-KR/source/screens/03-live.png" width="190" alt="달리는 중 거리와 시간, 페이스, 심박을 표시하는 화면" /></a> | <a href="paceon-docs/store-assets/ko-KR/source/screens/04-record.png"><img src="paceon-docs/store-assets/ko-KR/source/screens/04-record.png" width="190" alt="4.8km 러닝의 페이스와 심박 그래프" /></a> | <a href="paceon-docs/store-assets/ko-KR/source/screens/05-analysis.png"><img src="paceon-docs/store-assets/ko-KR/source/screens/05-analysis.png" width="190" alt="훈련 구간별 목표 페이스와 실제 페이스 비교" /></a> |
+처음 세 번의 테스트로 러닝 수행 수준(VDOT)을 추정합니다. 이후에는 러닝을 마칠 때마다 **구간별 페이스와 심박 변화**를 살펴보고 **다음 훈련의 권장 거리**를 확인할 수 있습니다.
+
+| 페이스와 심박 변화 | AI 러닝 해설 | 예상 기록과 다음 훈련 |
+| :---: | :---: | :---: |
+| <a href="assets/readme/run-chart.jpg"><img src="assets/readme/run-chart.jpg" width="240" alt="30분 러닝 중 22분 10초 지점의 페이스 6분 1초/km와 심박수 141bpm" /></a> | <a href="assets/readme/run-coaching.jpg"><img src="assets/readme/run-coaching.jpg" width="240" alt="4.84km 러닝의 구간별 리듬과 후반 심박 변화를 설명하는 AI 리포트" /></a> | <a href="assets/readme/run-progress.png"><img src="assets/readme/run-progress.png" width="240" alt="5km와 10km 예상 기록 변화, 이번 주 3회 러닝과 다음 러닝 최대 거리 6.50km" /></a> |
+
+- **왼쪽과 가운데** · 30분 동안 4.84km를 달린 기록입니다. 그래프를 짚으면 같은 시점의 페이스와 심박수가 보입니다. AI는 중간 구간에서 리듬이 일정했고 후반에 심박수가 조금 높아졌다고 설명합니다.
+- **오른쪽** · 한 주에 세 번, 총 14.80km를 달린 예시입니다. 5km 예상 기록이 24분 03초에서 23분 54초로 바뀌었고, 다음 러닝은 최대 6.50km까지 권장합니다.
+
+<details>
+<summary>훈련 계획과 실시간 코칭 화면, 기록 공유 기능 보기</summary>
+
+| 구간별 훈련 계획 | 실시간 코칭 |
+| :---: | :---: |
+| <a href="paceon-docs/store-assets/ko-KR/source/screens/02-plan.png"><img src="paceon-docs/store-assets/ko-KR/source/screens/02-plan.png" width="190" alt="준비 운동부터 마무리까지 구간별 목표 페이스와 심박" /></a> | <a href="paceon-docs/store-assets/ko-KR/source/screens/03-live.png"><img src="paceon-docs/store-assets/ko-KR/source/screens/03-live.png" width="190" alt="달리는 중 거리와 시간, 페이스, 심박을 표시하는 화면" /></a> |
 
 러닝을 마치면 사진에 경로와 기록 스티커를 붙여 저장할 수 있습니다. 같은 티어의 러너들과 주간 누적 거리를 비교하고, 활동 조건을 달성하면 배지를 받습니다.
 
+</details>
+
 ### 손목에서 확인하는 실시간 기록
 
-| 포포와 달리기 | 심박수 | 누적 거리 | 페이스 |
-| :---: | :---: | :---: | :---: |
-| <a href="paceon-docs/store-assets/ko-KR/watch/01-character.png"><img src="paceon-docs/store-assets/ko-KR/watch/01-character.png" width="190" alt="달리는 포포와 일시정지 버튼" /></a> | <a href="paceon-docs/store-assets/ko-KR/watch/02-heart-rate.png"><img src="paceon-docs/store-assets/ko-KR/watch/02-heart-rate.png" width="190" alt="워치에서 확인한 심박수 148bpm" /></a> | <a href="paceon-docs/store-assets/ko-KR/watch/03-distance.png"><img src="paceon-docs/store-assets/ko-KR/watch/03-distance.png" width="190" alt="워치의 누적 거리 1.23km" /></a> | <a href="paceon-docs/store-assets/ko-KR/watch/04-pace.png"><img src="paceon-docs/store-assets/ko-KR/watch/04-pace.png" width="190" alt="워치에 표시된 페이스 1km당 6분 15초" /></a> |
+<p align="center">
+  <a href="assets/readme/watch-popo.png"><img src="assets/readme/watch-popo.png" width="224" alt="포포와 달리기 화면과 운동 일시정지 버튼이 보이는 워치" /></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="assets/readme/watch-pace.png"><img src="assets/readme/watch-pace.png" width="224" alt="현재 페이스가 1km당 6분 15초로 표시된 워치" /></a>
+</p>
 
-워치에서 화면을 전환해 원하는 수치를 크게 보고, 손목에서 바로 운동을 일시정지할 수 있습니다. 워치와 휴대폰의 연결이 끊어지면 원본을 보관했다가 재연결 후 동기화합니다.
+**포포와 달리기** 화면을 옆으로 넘기면 페이스, 심박수, 누적 거리를 각각 크게 볼 수 있습니다. 워치에서 바로 운동을 일시정지할 수 있고, 휴대폰과 연결이 끊겨도 기록을 보관했다가 다시 연결되면 동기화합니다.
 
 ## 포포의 음성 안내
 
