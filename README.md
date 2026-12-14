@@ -1,96 +1,152 @@
 <div align="center">
 
-<img src="assets/popo.webp" width="132" alt="Pace On" />
+<img src="assets/popo.webp" width="72" alt="달리는 포포" />
 
-<h1>Pace On</h1>
+# Pace On
 
-<h3>워치로 잰 오늘의 달리기가 내일의 목표 페이스가 되는 러닝 코치</h3>
+**워치로 측정한 러닝 기록을 바탕으로 다음 훈련과 목표 페이스를 제안합니다.**
 
+🏆 삼성 청년 SW · AI 아카데미(SSAFY) 15기 특화 프로젝트 우수상  
+2026.08 – 2026.09　·　6인 팀 ISIXS　·　**최상진** · 팀장 · 기획 · 데이터 엔지니어링 · 훈련 추천
 
-워치가 거리·심박·페이스를 재고, 휴대폰 속 포포가 음성으로 안내합니다.<br />달리기를 마치면 내 기록을 바탕으로 다음 운동의 강도를 제안합니다.
+<img src="assets/readme/python.png" height="22" alt="Python" /> <img src="assets/readme/apachekafka.png" height="22" alt="Apache Kafka" /> <img src="assets/readme/hadoop.png" height="22" alt="HDFS" /> <img src="assets/readme/apachespark.png" height="22" alt="PySpark" /> <img src="assets/readme/java.png" height="22" alt="Java" /> <img src="assets/readme/spring.png" height="22" alt="Spring Boot" /> <img src="assets/readme/postgresql.png" height="22" alt="PostgreSQL" />
 
-
-<p><strong>SSAFY 15기 특화 프로젝트 · B210</strong></p>
-
-<p><img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=flat-square" /> <img alt="Kafka" src="https://img.shields.io/badge/Kafka-303640?style=flat-square" /> <img alt="HDFS" src="https://img.shields.io/badge/HDFS-367686?style=flat-square" /> <img alt="PySpark" src="https://img.shields.io/badge/PySpark-BD5626?style=flat-square" /> <img alt="Spring Boot" src="https://img.shields.io/badge/Spring_Boot-498242?style=flat-square" /></p>
-
-[프로젝트 소개](#1-프로젝트-소개) · [팀원 구성](#2-팀원-구성) · [서비스 화면](#3-서비스-화면) · [시스템 설계](#4-시스템-설계) · [개인 기여](#5-개인-기여) · [개발 안내](#6-개발-안내)
+[개인 기여](#개인-기여)　·　[서비스 화면](#서비스-화면)　·　[시스템 아키텍처](#시스템-아키텍처)　·　[문제 해결](#문제-해결)　·　[팀 구성](#팀-구성)　·　[실행과 검증](#실행과-검증)
 
 </div>
 
----
+## 개인 기여
 
-## 1. 프로젝트 소개
+**한 번의 달리기가 여러 번 전송돼도 기록은 한 번만 반영되도록** 수집과 집계를 구현했습니다. 팀장으로서 [코드 리뷰 양식](.gitlab/merge_request_templates/Default.md)을 만들고, 백엔드 팀과 [분석 결과와 훈련 추천 API의 입출력 규칙](data/model-service/BACKEND-HANDOFF.md)을 정리했습니다.
 
-같은 페이스도 누군가에게는 편하고 다른 사람에게는 버겁습니다. Pace On은 처음 세 번의 테스트로 러너의 수행 수준을 파악하고, 러닝 기록이 쌓일 때마다 다음 계획을 조정합니다.
+<table>
+  <thead>
+    <tr><th width="136">맡은 영역</th><th>구현과 검증</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center"><a href="data/hadoop/paceon_hadoop/raw_lake.py">원본 수집</a></td>
+      <td>같은 러닝 ID와 배치 ID로 들어온 데이터는 내용을 비교해 중복과 충돌을 구분했습니다. HDFS에 저장한 원본의 체크섬을 검증한 뒤 <a href="data/kafka/paceon_kafka/raw.py">Kafka 오프셋</a>을 확정했습니다.</td>
+    </tr>
+    <tr>
+      <td align="center"><a href="data/spark/paceon_spark/weekly.py">주간 통계</a></td>
+      <td>PySpark로 러닝별 최신 기록을 먼저 고른 뒤 한국 시간 기준으로 집계했습니다. 시작일을 일요일에서 월요일로 정정하면 <strong>새 주에만 거리와 시간</strong>이 남습니다.</td>
+    </tr>
+    <tr>
+      <td align="center"><a href="data/analysis-worker/paceon_analysis/worker.py">장애 대응</a></td>
+      <td>모델 오류가 난 작업만 격리했습니다. 로컬 실험에서 작업 100건 중 50번째에 오류를 넣었을 때 첫 처리 주기에 발행한 결과가 <strong>49건에서 99건</strong>으로 늘었습니다.</td>
+    </tr>
+    <tr>
+      <td align="center"><a href="data/running-model/src/running_model/session_builder.py">훈련 추천</a></td>
+      <td>러너의 수행 수준과 운동 가능 시간에 맞춰 구간별 페이스를 계산했습니다. Python 모델과 Java 워커의 초기 테스트 완료 기준을 통일했습니다.</td>
+    </tr>
+  </tbody>
+</table>
 
-| 달리기 전 | 달리는 동안 | 달린 뒤 |
+## 서비스 화면
+
+세 가지 러닝 테스트로 러너의 수행 수준을 파악합니다. 러너가 운동 시간과 강도를 고르면 구간별 목표를 제시하고, 운동을 마치면 목표와 실제 기록을 비교할 수 있습니다.
+
+| ① 훈련 계획 | ② 실시간 코칭 | ③ 러닝 기록 | ④ 구간 분석 |
+| :---: | :---: | :---: | :---: |
+| <a href="paceon-docs/store-assets/ko-KR/source/screens/02-plan.png"><img src="paceon-docs/store-assets/ko-KR/source/screens/02-plan.png" width="190" alt="준비 운동부터 마무리까지 구간별 목표 페이스와 심박" /></a> | <a href="paceon-docs/store-assets/ko-KR/source/screens/03-live.png"><img src="paceon-docs/store-assets/ko-KR/source/screens/03-live.png" width="190" alt="달리는 중 거리와 시간, 페이스, 심박을 표시하는 화면" /></a> | <a href="paceon-docs/store-assets/ko-KR/source/screens/04-record.png"><img src="paceon-docs/store-assets/ko-KR/source/screens/04-record.png" width="190" alt="4.8km 러닝의 페이스와 심박 그래프" /></a> | <a href="paceon-docs/store-assets/ko-KR/source/screens/05-analysis.png"><img src="paceon-docs/store-assets/ko-KR/source/screens/05-analysis.png" width="190" alt="훈련 구간별 목표 페이스와 실제 페이스 비교" /></a> |
+
+## 시스템 아키텍처
+
+앱의 주간 리포트는 [PostgreSQL에 저장된 러닝 결과](backend/api-app/src/main/java/com/isixs/paceon/api/report/service/WeeklyReportService.java)를 조회합니다. PySpark 배치에서는 별도의 러닝 종료 요약 샘플로 정정과 재처리를 검증했습니다.
+
+[![① 워치와 모바일에서 전송한 기록을 Java 워커와 Python 모델이 분석해 PostgreSQL에 저장합니다. ② Kafka 원본은 HDFS에 보관합니다. ③ 종료 요약 샘플은 별도로 PySpark에서 집계합니다.](assets/readme/architecture.png)](assets/readme/architecture.png)
+
+**분석 중에 기록이 바뀌면 어떻게 처리할까?** [Java 워커](backend/worker-app/src/main/java/com/isixs/paceon/worker/service/ServicePipeline.java)는 종료된 러닝을 읽어 [Python 모델](data/model-service/paceon_model_service/service_analysis.py)에 분석을 요청합니다. 저장 직전에 입력을 다시 확인해 분석 도중 기록이 바뀌었다면 이전 결과를 반영하지 않습니다.
+
+입력이 그대로라면 분석 결과, 러너 상태, 발행할 이벤트를 한 트랜잭션에 저장합니다. DB 저장이 끝난 뒤 [이벤트 발행기](backend/worker-app/src/main/java/com/isixs/paceon/worker/service/ReportOutbox.java)가 Kafka에 완료를 알립니다. 발행에 실패하면 같은 이벤트 ID로 다시 시도합니다.
+
+<details>
+<summary>원본을 저장한 직후 수집기가 멈추면 어떻게 될까?</summary>
+
+Kafka 오프셋을 먼저 확정하면 저장에 실패한 원본을 건너뛸 수 있습니다. 그래서 원본과 저장 명세를 기록한 뒤 오프셋을 확정했습니다. 그사이에 수집기가 멈춰 같은 배치를 다시 받아도 저장한 내용과 일치하면 중복으로 처리합니다. 같은 ID에 내용이 다르면 기존 원본을 유지하고 충돌 사유를 따로 기록합니다.
+
+[저장 실패와 재시작 테스트](data/pipeline-tests/test_raw_run.py)
+
+</details>
+
+## 문제 해결
+
+### 1. 한 건의 분석 오류가 나머지 작업까지 멈추는 문제
+
+개발 단계의 파일 기반 Python 워커는 모델 계산 중 예상하지 못한 예외가 발생하면 처리 루프를 빠져나갔습니다. 50번째 작업이 실패하면 뒤에 있던 정상 작업 50건도 결과를 받지 못했습니다.
+
+모델 계산에서 발생한 예외는 해당 작업에 실패 사유를 남기고 다음 작업으로 넘어가도록 바꿨습니다. 저장소 입출력 오류는 다음 주기에 재시도하도록 구분했습니다.
+
+| 100건 중 오류 위치 | 변경 전 발행 | 변경 후 발행 | 추가로 처리한 정상 작업 |
+| --- | ---: | ---: | ---: |
+| 10번째 | 9건 | 99건 | 90건 |
+| **50번째** | **49건** | **99건** | **50건** |
+| 90번째 | 89건 | 99건 | 10건 |
+| 오류 없음 | 100건 | 100건 | 0건 |
+
+<details>
+<summary>실험 조건과 검증 방법</summary>
+
+같은 러닝 샘플의 이벤트 ID와 분석 차수를 바꿔 작업 100건을 구성했습니다. 지정한 순번에서만 `RuntimeError`를 발생시키고 첫 처리 주기에 로컬 발행 함수가 받은 결과를 셌습니다. 변경 후에는 장애 조건마다 서로 다른 결과 ID 99개를 확인했고, 다음 주기에 중복 발행은 없었습니다.
+
+이 실험은 개발용 Python 워커에서 수행했습니다. [서비스 연동 단계](backend/worker-app/WORKER-ONLY-PIPELINE.md)에서는 Java 워커가 입력 조회와 결과 저장을 담당합니다.
+
+</details>
+
+[작업별 예외 처리](data/analysis-worker/paceon_analysis/worker.py) · [실패 격리와 재시작 테스트](data/analysis-worker/tests/test_worker.py)
+
+### 2. 일요일 러닝을 월요일로 정정하면 어느 주에 들어갈까?
+
+주차별로 데이터를 나눈 뒤 최신 기록을 고르면 이전 주에는 원본이, 다음 주에는 정정본이 남습니다. 먼저 전체 입력에서 같은 러닝의 최신 버전을 하나만 고른 뒤, 시작 시각을 한국 시간으로 변환해 주차를 계산했습니다.
+
+| 동일한 러닝 | 시작 시각 | 거리 | 정정 후 집계 |
+| --- | --- | ---: | --- |
+| 최초 기록 | 일요일 23:59:59 | 3,000m | 이전 주에서 제외 |
+| 정정 기록 | 월요일 00:00:00 | 3,900.5m | 다음 주에 **3,900.5m** 반영 |
+| 최초 기록 재전송 | 일요일 23:59:59 | 3,000m | 기존 집계 결과 재사용 |
+
+정정 전 기록을 지난주 합계에서 빼기 위해 전체 입력을 다시 집계했습니다. 대신 입력이 늘수록 계산 비용이 커집니다. 증분 집계로 전환할 때는 정정 전후의 두 주를 모두 갱신해야 합니다.
+
+[최신 버전 선택과 집계](data/spark/paceon_spark/weekly.py) · [주차 이동과 재전송 테스트](data/pipeline-tests/test_weekly_runtime.py)
+
+### 3. 첫 러닝을 마쳤는데 다음 테스트가 잠기는 문제
+
+첫 번째 20분 러닝을 마친 일부 사용자에게 다음 테스트가 열리지 않았습니다. 모델에는 첫 단계에서 초기화를 끝내는 분기가 있었지만, 개인별 페이스를 계산하려면 6분·12분 테스트 기록도 필요했습니다. 이 분기를 제거하고 각 테스트의 진행 상태와 개인화 훈련을 시작할 수 있는 상태를 구분했습니다.
+
+- **Python 모델**은 세 종류의 테스트가 모두 유효할 때 러너 상태를 생성합니다. 재시도에 실패해도 앞서 성공한 기록을 유지합니다.
+- **Java 워커**는 결과의 사용자 ID, 세 테스트의 완료 상태, 서로 다른 러닝 ID 세 개를 확인한 뒤 추천에 쓸 상태를 저장합니다.
+- **훈련 추천**은 사용 가능한 시간도 반영합니다. 예를 들어 9분 안에 고강도 훈련(Z5)을 구성하기 어려우면 편안한 강도(Z2)로 조정합니다.
+
+[테스트 상태 계산](data/model-service/paceon_model_service/test_status.py) · [저장 전 검증](backend/worker-app/src/main/java/com/isixs/paceon/worker/service/ServiceStateContract.java) · [재시도 테스트](data/model-service/tests/test_service_analysis.py) · [훈련 강도 조정 테스트](data/model-service/tests/test_prescription_api.py)
+
+## 팀 구성
+
+| 이름 | 역할 | 주요 담당 업무 |
 | --- | --- | --- |
-| 내 테스트 결과에 맞춰 운동 시간과 강도를 고릅니다. | 워치로 거리와 심박을 재고, 화면을 계속 보지 않아도 음성 안내와 메트로놈으로 리듬을 유지합니다. | 구간별 기록과 리포트를 보고 다음 러닝 계획을 확인합니다. |
+| **최상진** | **팀장 · 기획 · 데이터** | **원본 수집, 주간 집계, 분석 워커, 초기 테스트 검증과 훈련 추천** |
+| 박재욱 | 데이터 · AI | AI 해설 생성과 응답 검증, 페이스·심박 그래프 |
+| 정시영 | 프론트엔드 | 워치 운동 세션, 모바일 러닝 기록과 동의 화면 |
+| 오현민 | 프론트엔드 | 온보딩, 랭킹·배지 화면, 코칭 음성 팩 연동 |
+| 장미지 | 백엔드 | 인증·회원 API, 러닝 랭킹, 티어 전환, DB 마이그레이션 |
+| 임건애 | 백엔드 · 인프라 | 러닝 배치 전송 API, 분석 재시도, 워커 배포와 배지 지급 연동 |
 
-**SSAFY 15기 특화 프로젝트 · 6인 팀 ISIXS**
+## 실행과 검증
 
-## 2. 팀원 구성
+[모바일 앱](apps/mobile/README.md) · [워치 앱](apps/watch/README.md) · [원본 수집](data/README.raw-run.md) · [주간 배치 실행과 복구](data/README.operations.md)
 
-<p align="center"><img src="assets/team.webp" width="640" alt="Pace On 최종 발표의 ISIXS 팀원 소개" /></p>
+<details>
+<summary>로컬에서 원본 수집과 분석 워커 테스트 실행하기</summary>
 
-| 팀원 | 발표 자료의 역할 | GitLab에서 확인되는 작업 |
-| --- | --- | --- |
-| **최상진** | Data · AI | 러닝 추천, 원본·요약 수집, 주간 통계, 분석 워커와 초기 테스트 검증 |
-| 박재욱 | Data · AI | AI 해설 생성·응답 검증, 리포트의 페이스·심박 그래프 |
-| 정시영 | FE | 워치 운동 세션, 모바일 러닝 기록과 사용자 동의 흐름 |
-| 오현민 | FE | 온보딩, 모바일 랭킹·배지 화면, 코칭 음성 팩 연결 |
-| 장미지 | BE | 인증·회원 API, 러닝 랭킹과 티어 전환, DB 마이그레이션 |
-| 임건애 | BE · Infra | 러닝 배치 전송 API, 분석 재시도, 워커 배포와 배지 지급 연동 |
+Python 3.12 이상과 PowerShell을 사용합니다. 저장소 루트에서 아래 명령을 실행하면 테스트용 러닝 샘플과 임시 저장소로 검증할 수 있습니다.
 
-## 3. 서비스 화면
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install ./data ./data/running-model
+.\.venv\Scripts\python.exe -m unittest discover -s data/pipeline-tests -p "test_raw_run.py" -v
+.\.venv\Scripts\python.exe -m unittest discover -s data/analysis-worker/tests -p "test_worker.py" -v
+```
 
-| 달리는 동안 | 러닝 기록 | 다음 러닝 안내 |
-| :---: | :---: | :---: |
-| <img src="assets/run.webp" width="200" alt="포포 옆에 거리와 심박이 표시된 러닝 화면" /> | <img src="assets/report.webp" width="150" alt="거리, 시간, 평균 페이스를 보여 주는 러닝 결과" /> | <img src="assets/next-run.webp" width="150" alt="기록 변화와 다음 러닝 안내" /> |
+원본 수집 테스트는 같은 배치의 재전송, 내용이 다른 배치의 충돌, 저장 실패 시 Kafka 오프셋 유지를 확인합니다. 워커 테스트는 실패한 작업의 격리와 입출력 오류 재시도를 확인합니다.
 
-팀의 최종 발표에 사용한 화면입니다. 제 작업은 **러닝이 끝난 뒤 기록을 받아 중복을 조정하고, 분석 결과를 다음 계획과 리포트에 쓸 수 있는 상태로 만드는 과정**에 집중했습니다.
-
-## 4. 시스템 설계
-
-**워치 → 휴대폰 → 수집 API → Kafka → HDFS → Spark 주간 통계**
-
-실시간으로 보여 줄 값과 보관할 원본의 수명이 다릅니다. 워치와 휴대폰은 실시간 표시와 재연결 후 동기화를 분리합니다. 서버에서는 러닝 원본을 보관하고, 정정된 기록까지 반영해 사용자별 통계를 만듭니다. 별도의 분석 경로에서 Python이 수행 수준을 계산하면 Java 워커가 사용자·상태를 검증한 뒤 결과와 완료 이벤트를 저장합니다.
-
-[워치](apps/watch/) · [모바일](apps/mobile/) · [원본 데이터 계약](data/README.raw-run.md) · [Spark 집계](data/spark/) · [분석 워커](backend/worker-app/)
-
-## 5. 개인 기여
-
-### 구현 과정
-
-| 시기 | 변경 | 원본 커밋 |
-| --- | --- | --- |
-| 8월 말–9월 초 | 협업 문서, 규칙 기반 개인화 추천, 워커와 모델 서비스 연결 | `c403361` · `a40716c` · `fc03a39` |
-| 9월 13–15일 | 요약 수집·저장·집계, [주간 경계 검증](data/pipeline-tests/test_weekly_runtime.py), 실패 후 복구 | `7623cbc` · `f27cd47` · `46d1bf9` · `6c90d33` |
-| 9월 18–20일 | 초기 이벤트 연동을 되돌린 뒤 백엔드 원본 계약으로 재정렬, 워커 저장 연결 | `ea8e8b5` · `4c69bda` · `4139c09` |
-| 9월 하순 | 분석 소유자와 [세 초기 테스트 검증](backend/worker-app/src/test/java/com/isixs/paceon/worker/service/ServiceStateContractTest.java), 이관·복원 문서 정리 | `be399a3` · `a1b682c` · `c623ab2` |
-
-### 수집부터 추천까지
-
-| 구간 | 구현한 내용 |
-| --- | --- |
-| 수집·보관 | 앱의 종료 요약 계약과 검증기를 작성하고, Kafka에서 수신한 요약을 HDFS에 Parquet로 보관하는 경로를 구성했습니다. 이후 백엔드의 `run.raw` 이벤트에 수집 기준을 맞췄습니다. |
-| 주간 통계 | Spark가 최신 정정본을 선택해 주차별 거리와 시간을 집계하도록 했습니다. 주 경계가 바뀌는 정정과 같은 배치의 재처리를 검증하는 테스트를 추가했습니다. |
-| 분석·추천 | 규칙 기반 추천과 초기 테스트 상태 계산을 구현하고, Python 수치 분석과 Java 워커의 결과 저장·완료 이벤트 발행을 분리했습니다. |
-| 검증 | 분석 결과가 요청한 사용자 소유인지, 세 테스트가 서로 다른 러닝으로 완료됐는지 검사하도록 저장 경계를 강화했습니다. |
-
-### 기술적 결정
-
-**지난주 일요일의 러닝을 월요일 기록으로 정정하면 어느 주에 들어갈까?** 주차별로 먼저 묶으면 이전 주에 원본이 남을 수 있습니다. 세션별 최신 리비전을 먼저 고르고 시작 시각을 한국 시간으로 바꾼 뒤 주차를 계산했습니다. 주간 평균 페이스 역시 각 러닝의 페이스를 단순 평균하면 짧은 러닝의 영향이 커지므로 총시간과 총거리로 구합니다. [Spark 집계 함수](data/spark/paceon_spark/weekly.py)
-
-**세 번 시도했다는 정보만으로 추천을 시작해도 될까?** 재시도 기록이 섞일 수 있어 각 테스트의 완료 상태, 서로 다른 러닝 ID 세 개, 분석 준비 상태를 함께 확인했습니다. 워커가 저장하기 전에 소유자와 상태를 검사해 다른 사용자의 결과나 불완전한 분석이 다음 추천으로 이어지는 것을 막았습니다. [워커의 상태 검증](backend/worker-app/src/main/java/com/isixs/paceon/worker/service/ServiceStateContract.java)
-
-## 6. 개발 안내
-
-워치와 휴대폰의 연동을 보려면 두 클라이언트의 실행 안내부터 시작합니다. 데이터 처리만 따라가려면 원본 이벤트 계약과 주간 집계 테스트를 함께 읽을 수 있습니다.
-
-[모바일 실행](apps/mobile/README.md) · [워치 실행](apps/watch/README.md) · [데이터 파이프라인 운영](data/README.operations.md) · [주간 집계 테스트](data/pipeline-tests/test_weekly_runtime.py) · [초기 테스트 상태 검증](backend/worker-app/src/test/java/com/isixs/paceon/worker/service/ServiceStateContractTest.java)
-
-공개 소스는 GitLab `develop`의 `5b9a74ad`를 기준으로 합니다. 상단의 포포와 러닝 화면은 팀 최종 발표에서 가져왔습니다.
-
-운영 DB·HDFS 백업과 개인 연락처는 공개판에서 제외했습니다. 파이프라인 테스트에는 저장소의 합성 입력을 사용할 수 있습니다.
+</details>
