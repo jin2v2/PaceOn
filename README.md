@@ -57,10 +57,10 @@
 <p align="center">
   <a href="assets/readme/watch-popo.png"><img src="assets/readme/watch-popo.png" width="224" alt="포포와 달리기 화면과 운동 일시정지 버튼이 보이는 워치" /></a>
   &nbsp;&nbsp;&nbsp;
-  <a href="assets/readme/watch-pace.png"><img src="assets/readme/watch-pace.png" width="224" alt="현재 페이스가 1km당 6분 15초로 표시된 워치" /></a>
+  <a href="assets/readme/watch-heart-rate.png"><img src="assets/readme/watch-heart-rate.png" width="224" alt="러닝 중 심박수 148bpm을 표시하는 워치" /></a>
 </p>
 
-**포포와 달리기** 화면을 옆으로 넘기면 페이스, 심박수, 누적 거리를 각각 크게 볼 수 있습니다. 워치에서 바로 운동을 일시정지할 수 있고, 휴대폰과 연결이 끊겨도 기록을 보관했다가 다시 연결되면 동기화합니다.
+**포포와 달리기** 화면을 옆으로 넘기면 **현재 심박수**를 크게 볼 수 있습니다. 한 번 더 넘기면 누적 거리, 그다음에는 페이스가 표시됩니다. 워치에서 바로 운동을 일시정지할 수 있고, 휴대폰과 연결이 끊겨도 기록을 보관했다가 다시 연결되면 동기화합니다.
 
 ## 포포의 음성 안내
 
