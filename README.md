@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="assets/popo.webp" width="84" alt="달리는 포포" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/popo.webp">
+  <img src="paceon-docs/store-assets/ko-KR/source/logo.png" width="165" alt="Pace On 러닝 코치" />
+</picture>
 
 # Pace On
 
@@ -17,7 +20,9 @@
 
 ## 서비스 소개
 
-**1km를 6분에 달리면 나에게 맞는 속도일까요?** 같은 페이스도 누군가에게는 편하고, 누군가에게는 끝까지 유지하기 어렵습니다. Pace On은 처음 세 번의 러닝으로 수행 수준을 추정합니다. 러너가 오늘 달릴 시간과 강도를 고르면 준비 운동부터 마무리까지 구간별 목표 페이스를 제안합니다.
+**1km를 6분에 달리면 나에게 맞는 속도일까요?** 같은 페이스도 누군가에게는 편하고, 누군가에게는 끝까지 유지하기 어렵습니다. 처음 세 번의 러닝으로 수행 수준을 추정하고, 오늘 달릴 시간과 강도에 맞춰 구간별 목표 페이스를 제안합니다.
+
+**러닝 테스트 3회 → 맞춤 훈련 → 음성 안내 → 기록 분석 → 다음 훈련 추천**
 
 <details>
 <summary>훈련 계획과 실시간 코칭 화면, 기록 공유 기능 보기</summary>
@@ -82,17 +87,39 @@
 
 ## 개인 기여
 
-오늘의 러닝 기록은 다음 훈련을 정하는 기준이 됩니다. 저는 팀장으로서 앱·백엔드 담당자와 **어떤 기록을 훈련 추천에 쓸 수 있는지** 정하고, 원본 수집과 모델 계산, 결과 저장 전 검증을 맡았습니다.
+오늘의 러닝 기록은 다음 훈련을 정하는 기준이 됩니다. 저는 팀장으로서 앱·백엔드 담당자와 **어떤 기록을 훈련 추천에 쓸 수 있는지** 정했습니다.
 
-첫 러닝에서는 20분간 심박과 지속 능력을 확인하고, 6분·12분 기록으로 [러닝 수행 수준(VDOT)](data/running-model/src/running_model/test_model.py)을 추정했습니다. [훈련 계획](data/running-model/src/running_model/session_builder.py)은 러너가 선택한 시간과 강도에 맞춰 구성했습니다. [9분만 달릴 수 있는 테스트 사례](data/model-service/tests/test_prescription_api.py)에서는 고강도 훈련을 소화하기 어려워 편안한 강도로 조정했습니다.
+| 담당 영역 | 직접 구현하고 검증한 내용 |
+| --- | --- |
+| [훈련 추천](#1-첫-러닝을-마쳤는데-다음-테스트가-잠기는-문제) | 테스트 기록 선택, 러닝 수행 수준 추정, 훈련 계획 생성과 저장 전 검증 |
+| [원본 수집](#2-연결이-끊겼다가-같은-기록이-다시-오면) | Kafka로 받은 배치의 중복·충돌 판별과 HDFS 저장 |
+| [분석 오류 격리](#3-한-건의-오류가-다음-기록의-분석까지-멈추는-문제) | 개발용 Python 워커의 실패 작업 격리와 재시도 |
+| [주간 집계](#4-일요일-밤의-러닝을-월요일로-정정하면) | 로컬 PySpark 배치에서 기록 정정과 재전송 검증 |
 
 ## 문제 해결
 
-[원본 재전송](#1-연결이-끊겼다가-같은-기록이-다시-오면) · [분석 오류 격리](#2-한-건의-오류가-다음-기록의-분석까지-멈추는-문제) · [주간 집계](#3-일요일-밤의-러닝을-월요일로-정정하면) · [훈련 추천 조건](#4-첫-러닝을-마쳤는데-다음-테스트가-잠기는-문제)
+### 1. 첫 러닝을 마쳤는데 다음 테스트가 잠기는 문제
 
-### 1. 연결이 끊겼다가 같은 기록이 다시 오면?
+첫 20분 러닝에서는 심박과 지속 능력을 확인합니다. 이어서 6분과 12분 동안 각각 달린 기록으로 [러닝 수행 수준(VDOT)](data/running-model/src/running_model/test_model.py)을 추정합니다. 초기 모델은 첫 20분 러닝만으로 테스트를 모두 마쳤다고 판단했습니다. 그 결과 일부 러너는 다음 테스트를 시작할 수 없었습니다.
 
-달리는 동안 휴대폰과 워치의 연결이 끊기면 워치가 기록을 보관했다가 다시 보냅니다. 서버에서도 원본을 저장한 직후 수집기가 멈추면 같은 배치가 다시 도착할 수 있습니다.
+팀과 **러닝 한 건의 완료**와 **훈련을 추천할 수 있는 상태**를 구분했습니다. Python 모델에서 세 종류의 유효한 기록을 고르고, Java 워커가 서로 다른 러닝 ID 세 개를 확인한 뒤에만 추천에 쓸 상태를 저장하도록 했습니다.
+
+<details>
+<summary><strong>모델·백엔드·앱이 공유하는 완료 기준</strong></summary>
+
+세 테스트를 마친 러너가 시간과 강도를 선택하면 그에 맞춰 [훈련 계획](data/running-model/src/running_model/session_builder.py)을 구성합니다. [9분만 달릴 수 있는 테스트 사례](data/model-service/tests/test_prescription_api.py)에서는 고강도 훈련을 소화하기 어려워 편안한 강도로 조정했습니다.
+
+- **Python 모델**은 세 종류의 테스트가 모두 유효할 때 러너 상태를 생성합니다. 재시도에 실패해도 앞서 성공한 기록을 유지합니다.
+- **Java 워커**는 결과의 사용자 ID, 세 테스트의 완료 상태, 서로 다른 러닝 ID 세 개를 확인한 뒤 추천에 쓸 상태를 저장합니다.
+- **앱**은 서버가 반환한 다음 테스트를 안내합니다. 세 테스트를 모두 마쳐도 분석 결과가 준비될 때까지는 완료로 표시하지 않습니다.
+
+[테스트 상태 계산](data/model-service/paceon_model_service/test_status.py) · [저장 전 검증](backend/worker-app/src/main/java/com/isixs/paceon/worker/service/ServiceStateContract.java) · [재시도 테스트](data/model-service/tests/test_service_analysis.py) · [워커 상태 검증 테스트](backend/worker-app/src/test/java/com/isixs/paceon/worker/service/ServiceStateContractTest.java)
+
+</details>
+
+### 2. 연결이 끊겼다가 같은 기록이 다시 오면?
+
+세 테스트를 구분하려면 같은 러닝이 두 번 도착해도 한 번만 세야 합니다. 워치는 휴대폰과 연결이 끊기면 기록을 보관했다가 다시 보냅니다. 서버에서도 원본 저장 직후 수집기가 멈추면 같은 배치가 다시 도착할 수 있습니다.
 
 [HDFS에 원본을 저장하고 체크섬을 검증](data/hadoop/paceon_hadoop/raw_lake.py#L71-L112)한 뒤 저장 명세를 기록하고, 그다음 [Kafka 오프셋을 확정](data/kafka/paceon_kafka/raw.py#L62-L90)했습니다. 저장이 실패하면 다시 처리할 수 있고, 같은 러닝 ID와 배치 ID로 같은 내용이 오면 중복으로 처리합니다.
 
@@ -107,11 +134,11 @@
 
 </details>
 
-### 2. 한 건의 오류가 다음 기록의 분석까지 멈추는 문제
+### 3. 한 건의 오류가 다음 기록의 분석까지 멈추는 문제
 
 개발 단계의 [파일 기반 Python 워커](data/analysis-worker/README.md)는 모델 계산 중 예외가 발생하면 뒤에 대기하던 작업까지 멈췄습니다. 계산에 실패한 작업은 사유를 남겨 격리하고, 저장소 입출력 오류는 다음 주기에 다시 시도하도록 바꿨습니다.
 
-**로컬 실험에서 100건 중 50번째 작업에 오류를 넣자 첫 처리 주기에 발행한 정상 결과가 49건에서 99건으로 늘었습니다.** 실패한 한 건만 격리하고 뒤에 대기하던 50건을 모두 처리했습니다.
+**로컬 실험**　100건 중 50번째 작업에서 오류를 일으켰을 때 첫 처리 주기에 발행한 정상 결과가 **49건에서 99건**으로 늘었습니다. 실패한 한 건만 격리하고 뒤에 대기하던 50건을 모두 처리했습니다.
 
 <details>
 <summary><strong>오류 위치별 결과와 실험 조건</strong></summary>
@@ -129,9 +156,9 @@
 
 </details>
 
-### 3. 일요일 밤의 러닝을 월요일로 정정하면?
+### 4. 일요일 밤의 러닝을 월요일로 정정하면?
 
-원본이 중복되지 않아도 시작 시각을 정정하면 같은 러닝이 두 주에 걸쳐 남을 수 있습니다. **로컬 PySpark 검증 배치**에서는 러닝별 최신 기록을 먼저 고른 뒤 한국 시간 기준으로 주를 나눴습니다.
+같은 러닝의 시작 시각을 정정하면 이전 주와 다음 주에 거리가 중복으로 잡힐 수 있습니다. **로컬 PySpark 검증 배치**에서는 러닝별 최신 기록을 먼저 고른 뒤 한국 시간 기준으로 주를 나눴습니다.
 
 | 동일한 러닝 | 시작 시각 | 거리 | 정정 후 집계 |
 | --- | --- | ---: | --- |
@@ -148,39 +175,32 @@
 
 </details>
 
-### 4. 첫 러닝을 마쳤는데 다음 테스트가 잠기는 문제
-
-정확한 주간 거리를 계산할 수 있어도 맞춤 훈련을 추천하려면 세 종류의 테스트 기록이 모두 필요합니다. 초기 모델은 20분 러닝 한 건만으로 초기화를 마쳐 일부 사용자가 다음 테스트를 시작할 수 없었습니다.
-
-팀과 **러닝 한 건의 완료**와 **세 테스트를 모두 마쳐 추천이 가능한 상태**를 구분했습니다.
-
-저는 Python 모델이 각 테스트에서 유효한 기록을 고르고, Java 워커가 저장 전에 서로 다른 러닝 ID 세 개를 확인하도록 했습니다. 앱에서는 서버가 안내하는 다음 테스트를 시작할 수 있습니다.
-
-<details>
-<summary><strong>모델·백엔드·앱이 공유하는 완료 기준</strong></summary>
-
-- **Python 모델**은 세 종류의 테스트가 모두 유효할 때 러너 상태를 생성합니다. 재시도에 실패해도 앞서 성공한 기록을 유지합니다.
-- **Java 워커**는 결과의 사용자 ID, 세 테스트의 완료 상태, 서로 다른 러닝 ID 세 개를 확인한 뒤 추천에 쓸 상태를 저장합니다.
-- **앱**은 서버가 반환한 다음 테스트를 안내합니다. 세 테스트를 모두 마쳐도 분석 결과가 준비될 때까지는 완료로 표시하지 않습니다.
-
-[테스트 상태 계산](data/model-service/paceon_model_service/test_status.py) · [저장 전 검증](backend/worker-app/src/main/java/com/isixs/paceon/worker/service/ServiceStateContract.java) · [재시도 테스트](data/model-service/tests/test_service_analysis.py) · [워커 상태 검증 테스트](backend/worker-app/src/test/java/com/isixs/paceon/worker/service/ServiceStateContractTest.java)
-
-</details>
-
 ## 시스템 아키텍처
 
 [![워치와 휴대폰 간 데이터 동기화, Spring Boot API와 저장소, Java 워커와 Python 모델, 원본 보관 및 AI 해설 흐름](assets/readme/system-overview.png)](assets/readme/system-overview.png)
+
+### 러닝 기록의 세 가지 처리 경로
+
+개발 서버에서는 [Java 워커](backend/worker-app/WORKER-ONLY-PIPELINE.md)가 PostgreSQL에서 종료된 러닝을 읽고 [Python 모델](data/model-service/paceon_model_service/service_analysis.py)에 계산을 요청합니다. 원본은 Kafka를 거쳐 HDFS에 보관합니다. 앱의 주간 리포트는 PostgreSQL에서 계산하며, PySpark 집계는 별도 샘플로 로컬에서 검증했습니다.
+
+[![① 워치와 모바일에서 전송한 기록을 Java 워커와 Python 모델이 분석해 PostgreSQL에 저장합니다. ② Kafka 원본은 HDFS에 보관합니다. ③ 종료 요약 샘플은 별도로 PySpark에서 집계합니다.](assets/readme/architecture.png)](assets/readme/architecture.png)
+
+**설계 결정과 이유**
+
+| 상황 | 선택한 방식 | 이유 |
+| --- | --- | --- |
+| 분석 도중 입력이 바뀜 | 결과 저장 직전에 입력을 다시 대조 | 이전 기록으로 계산한 추천을 저장하지 않습니다. |
+| 원본 저장 중 수집기가 멈춤 | 저장 검증 후 Kafka 오프셋 확정 | 저장을 마치지 못한 배치를 다시 읽을 수 있습니다. |
+| 시작 시각 정정으로 주차가 바뀜 | 최신 기록을 먼저 선택한 뒤 주간 집계 | 이전 주와 다음 주에 같은 러닝이 남는 일을 막습니다. |
+
+<details>
+<summary><strong>개발 서버와 로컬 검증 범위 · 워치 동기화와 배포 구성</strong></summary>
 
 | 구분 | 처리 방식 |
 | --- | --- |
 | **개발 서버 · 분석과 추천** | [Java 워커](backend/worker-app/WORKER-ONLY-PIPELINE.md)가 PostgreSQL에서 종료된 러닝을 읽고 [Python 모델](data/model-service/paceon_model_service/service_analysis.py)에 계산을 요청합니다. Java 워커가 결과를 검증해 저장하고 Kafka로 완료를 알립니다. |
 | **앱 · 주간 리포트** | 앱이 조회하는 통계는 [주간 리포트 서비스](backend/api-app/src/main/java/com/isixs/paceon/api/report/service/WeeklyReportService.java)가 PostgreSQL에 저장된 러닝 결과로 계산합니다. |
 | **로컬 검증** | [Python 워커](data/analysis-worker/README.md)로 오류 격리를, [PySpark](data/spark/paceon_spark/weekly.py)로 주차 정정과 재전송을 검증했습니다. |
-
-<details>
-<summary><strong>데이터 처리 상세도와 서버별 배치</strong></summary>
-
-[![① 워치와 모바일에서 전송한 기록을 Java 워커와 Python 모델이 분석해 PostgreSQL에 저장합니다. ② Kafka 원본은 HDFS에 보관합니다. ③ 종료 요약 샘플은 별도로 PySpark에서 집계합니다.](assets/readme/architecture.png)](assets/readme/architecture.png)
 
 - **워치와 휴대폰**은 [두 경로로 센서 데이터를 전달](apps/watch/app/src/main/kotlin/com/isixs/paceon/watch/sync/WearDataLayerClient.kt)합니다. 화면은 `MessageClient`로 즉시 갱신하고, 원본은 `DataClient`에 보관한 뒤 휴대폰의 Room DB에 저장이 끝나면 전송 항목을 정리합니다.
 - **원본 보관**　서버가 Kafka로 전달한 러닝 배치를 [수집기가 검증하고 HDFS에 저장](data/README.raw-run.md)합니다.
@@ -231,6 +251,8 @@
 ## 실행과 검증
 
 [모바일 앱](apps/mobile/README.md) · [워치 앱](apps/watch/README.md) · [원본 수집](data/README.raw-run.md) · [주간 배치 실행과 복구](data/README.operations.md)
+
+**코드 둘러보기**　[수집기](data/kafka/paceon_kafka/) · [분석 워커](backend/worker-app/) · [훈련 모델](data/running-model/) · [주간 집계](data/spark/paceon_spark/)
 
 <details>
 <summary>로컬에서 원본 수집과 분석 워커 테스트 실행하기</summary>
