@@ -1,9 +1,6 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/popo.webp">
-  <img src="paceon-docs/store-assets/ko-KR/source/logo.png" width="165" alt="Pace On 러닝 코치" />
-</picture>
+<img src="assets/popo.webp" width="84" alt="달리는 토끼 포포" />
 
 # Pace On
 
